@@ -30,10 +30,13 @@ interface TopologyNodeSpec {
   id: TopologyNodeId;
   code: string;
   title: string;
+  titleId: string;
   subtitle: string;
+  subtitleId: string;
   protocol: string;
   latencyBudget: string;
   resiliencePattern: string;
+  resiliencePatternId: string;
   technologies: string[];
 }
 
@@ -42,34 +45,46 @@ const TOPOLOGY_NODES: readonly TopologyNodeSpec[] = [
     id: 'client',
     code: 'TIER 01',
     title: 'Client Web & Mobile App',
+    titleId: 'Aplikasi Klien Web & Mobile',
     subtitle: 'React 19 SSR/SPA + React Native & Flutter',
+    subtitleId: 'React 19 SPA/SSR + React Native & Flutter',
     protocol: 'Optimistic UI + Local SQLite WAL',
     latencyBudget: '16ms frame / <180ms cold start',
     resiliencePattern:
       'Actions commit to local encrypted SQLite or IndexedDB immediately, keeping UI responsive during signal drops.',
+    resiliencePatternId:
+      'Aksi pengguna tersimpan ke SQLite atau IndexedDB lokal seketika agar antarmuka tetap responsif saat jaringan melemah.',
     technologies: ['React 19', 'Next.js', 'React Native', 'Flutter'],
   },
   {
     id: 'edge',
     code: 'TIER 02',
     title: 'Edge Gateway & Contracts',
+    titleId: 'Edge Gateway & Kontrak API',
     subtitle: 'Type-Safe Schemas, Auth & SWR Cache',
+    subtitleId: 'Skema Type-Safe, Autentikasi & Cache Edge',
     protocol: 'REST / GraphQL / WebSocket Multiplex',
     latencyBudget: '<25ms P95 edge PoP',
     resiliencePattern:
       'Shared TypeScript & Zod schemas validate payloads at the perimeter while stale-while-revalidate shields origin load.',
+    resiliencePatternId:
+      'Skema TypeScript & Zod terpadu memvalidasi payload di lapisan tepi sambil melindungi server inti lewat caching cerdas.',
     technologies: ['TypeScript', 'Edge Workers', 'Zod Contracts', 'RBAC'],
   },
   {
     id: 'core',
     code: 'TIER 03',
     title: 'Core Services & Sync Engine',
+    titleId: 'Layanan Inti & Mesin Sinkronisasi',
     subtitle: 'PostgreSQL, Redis & Idempotent Reconciliation',
+    subtitleId: 'PostgreSQL, Redis & Rekonsiliasi Idempoten',
     protocol: 'Atomic Locks + Delta Queue',
     latencyBudget: '99.96% conflict-free sync',
     resiliencePattern:
       'Idempotency keys and ordered delta reconciliation guarantee zero duplicate mutations when mobile queues flush.',
-    technologies: ['Node.js', 'PostgreSQL', 'Redis', 'Observability'],
+    resiliencePatternId:
+      'Idempotency key dan rekonsiliasi delta berurutan menjamin nol mutasi ganda saat antrean offline perangkat mobile dikirim ulang.',
+    technologies: ['Go / Node.js', 'PostgreSQL', 'Redis', 'Observability'],
   },
 ] as const;
 
@@ -291,10 +306,10 @@ export function EngineeringManifestoSection({
           <div data-manifesto-reveal className="lg:col-span-5 space-y-6">
             <div data-manifesto-headline className="space-y-2.5">
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#0E7490] font-semibold">
-                02 // Engineering Manifesto
+                {pick('02 // Engineering Manifesto', '02 // Manifesto Rekayasa')}
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] text-[#070B12]">
-                Unified software from{' '}
+                {pick('Unified software from ', 'Perangkat lunak terpadu dari ')}
                 <span className="relative inline-block px-1">
                   <span
                     aria-hidden="true"
@@ -302,10 +317,10 @@ export function EngineeringManifestoSection({
                     className="absolute inset-x-0 bottom-1 top-1.5 -z-10 origin-left rounded-md bg-[#22D3EE]/32"
                   />
                   <span className="relative font-serif-editorial italic font-normal text-[#070B12]">
-                    interface
+                    {pick('interface', 'antarmuka')}
                   </span>
                 </span>{' '}
-                to{' '}
+                {pick('to', 'hingga')}{' '}
                 <span className="relative inline-block px-1">
                   <span
                     aria-hidden="true"
@@ -348,7 +363,7 @@ export function EngineeringManifestoSection({
                 className="btn-sheen group inline-flex items-center gap-2.5 rounded-xl bg-[#070B12] px-5 py-3.5 text-sm font-semibold text-[#F3F6FA] shadow-[0_12px_28px_rgba(7,11,18,0.22)] hover:bg-[#131C2D] transition-all cursor-pointer"
               >
                 <Stack size={17} weight="duotone" className="text-[#22D3EE]" aria-hidden="true" />
-                <span>Explore Tech Stack Pipeline</span>
+                <span>{pick('Explore Tech Stack Pipeline', 'Jelajahi Pipeline Teknologi')}</span>
                 <ArrowDownRight
                   size={16}
                   weight="bold"
@@ -369,7 +384,7 @@ export function EngineeringManifestoSection({
               <div className="inline-flex items-center gap-2">
                 <Cpu size={18} weight="duotone" className="text-[#0E7490]" aria-hidden="true" />
                 <span className="font-display text-sm sm:text-base font-bold text-[#070B12]">
-                  System Topology Blueprint
+                  {pick('System Topology Blueprint', 'Blueprint Topologi Sistem')}
                 </span>
               </div>
               <button
@@ -378,7 +393,11 @@ export function EngineeringManifestoSection({
                 className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#0E7490]/30 bg-[#ECFEFF] px-3 py-1 font-mono text-[11px] font-semibold text-[#0E7490] transition-colors hover:bg-[#0E7490] hover:text-white"
               >
                 <Play size={11} weight="fill" aria-hidden="true" />
-                <span>{isTracing ? 'Tracing 3 Tiers...' : 'Trace Signal'}</span>
+                <span>
+                  {isTracing
+                    ? pick('Tracing 3 Tiers...', 'Melacak 3 Lapisan...')
+                    : pick('Trace Signal', 'Lacak Sinyal')}
+                </span>
               </button>
             </div>
 
@@ -674,7 +693,7 @@ export function EngineeringManifestoSection({
                         {node.code}
                       </span>
                       <span className="block text-xs font-semibold truncate">
-                        {node.title}
+                        {pick(node.title, node.titleId)}
                       </span>
                     </div>
                     <Icon
@@ -706,9 +725,11 @@ export function EngineeringManifestoSection({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-display text-base font-bold text-[#070B12]">
-                      {selectedNode.title}
+                      {pick(selectedNode.title, selectedNode.titleId)}
                     </h3>
-                    <p className="text-xs text-[#475569]">{selectedNode.subtitle}</p>
+                    <p className="text-xs text-[#475569]">
+                      {pick(selectedNode.subtitle, selectedNode.subtitleId)}
+                    </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0E7490]/25 bg-[#ECFEFF] px-3 py-1 font-mono text-[11px] font-semibold text-[#0E7490]">
                     <ShieldCheck size={13} weight="bold" aria-hidden="true" />
@@ -717,12 +738,13 @@ export function EngineeringManifestoSection({
                 </div>
 
                 <p className="text-sm text-[#334155] leading-relaxed">
-                  {selectedNode.resiliencePattern}
+                  {pick(selectedNode.resiliencePattern, selectedNode.resiliencePatternId)}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#070B12]/10">
                   <span className="font-mono text-[11px] text-[#475569]">
-                    Protocol: <strong className="text-[#070B12]">{selectedNode.protocol}</strong>
+                    {pick('Protocol', 'Protokol')}:{' '}
+                    <strong className="text-[#070B12]">{selectedNode.protocol}</strong>
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedNode.technologies.map((tech) => (
@@ -745,14 +767,14 @@ export function EngineeringManifestoSection({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#0E7490] font-semibold">
-                Core Engineering Standards
+                {pick('Core Engineering Standards', 'Standar Rekayasa Inti')}
               </p>
               <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#070B12]">
-                Four invariants across every release
+                {pick('Four invariants across every release', 'Empat prinsip utama di setiap rilis')}
               </h3>
             </div>
             <p className="font-mono text-xs text-[#475569]">
-              Verified on desktop &amp; mobile hardware
+              {pick('Verified on desktop & mobile hardware', 'Terverifikasi di desktop & perangkat mobile')}
             </p>
           </div>
 

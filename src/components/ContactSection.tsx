@@ -71,9 +71,11 @@ export function ContactSection() {
   const [senderName, setSenderName] = useState<string>('');
   const [senderContact, setSenderContact] = useState<string>('');
   const [contextNote, setContextNote] = useState<string>('');
+  const [honeypot, setHoneypot] = useState<string>('');
   const [briefCopied, setBriefCopied] = useState<boolean>(false);
   const [emailCopied, setEmailCopied] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const briefTimerRef = useRef<number | null>(null);
   const emailTimerRef = useRef<number | null>(null);
@@ -157,44 +159,61 @@ export function ContactSection() {
 
   const handleDirectSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
 
-    if (endpoint) {
-      setIsSubmitting(true);
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            scope: selectedScope,
-            timeline: selectedTimeline,
-            name: trimmedName || 'Portfolio Visitor',
-            contact: trimmedContact,
-            note: trimmedNote,
-            message: briefBody,
-          }),
-        });
-        if (!res.ok) throw new Error('Endpoint rejected request');
-        toast.success(pick('Brief submitted directly!', 'Brief berhasil dikirim!'));
-        setContextNote('');
-        return;
-      } catch {
-        toast.error(
-          pick('Direct endpoint unavailable — copied brief instead', 'Endpoint belum tersedia — brief disalin sebagai cadangan'),
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
+    if (!trimmedContact && !trimmedNote) {
+      toast.error(
+        pick(
+          'Please include your reply email/WhatsApp or a short project note before direct submit.',
+          'Isi Email/WhatsApp balik atau ringkasan kebutuhan proyek sebelum kirim langsung.',
+        ),
+      );
+      return;
     }
 
-    const copied = await copyTextSafely(fullBriefClipboard);
-    if (copied) {
-      setBriefCopied(true);
+    const endpoint =
+      (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined) || '/api/contact';
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          scope: selectedScope,
+          timeline: selectedTimeline,
+          name: trimmedName || 'Portfolio Visitor',
+          contact: trimmedContact,
+          note: trimmedNote,
+          message: briefBody,
+          website: honeypot,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; briefId?: string } | null;
+      if (!res.ok || !data?.ok) throw new Error('Endpoint rejected request');
+
+      const refId = data.briefId ?? 'EDGE-OK';
+      setSubmittedRef(refId);
       toast.success(
-        pick('Brief packaged & copied — pick Email or WhatsApp to send', 'Brief siap & disalin — kirim via Email atau WhatsApp'),
+        pick('Brief received via Cloudflare Edge!', 'Brief berhasil terkirim via Cloudflare Edge!'),
+        { description: `Ref: ${refId}` },
       );
-    } else {
-      window.location.href = mailtoHref;
+      setContextNote('');
+      return;
+    } catch {
+      const copied = await copyTextSafely(fullBriefClipboard);
+      if (copied) {
+        setBriefCopied(true);
+        toast.info(
+          pick(
+            'Offline fallback — brief copied to clipboard. Send via WhatsApp or Email.',
+            'Mode cadangan — brief disalin ke clipboard. Kirim lewat WhatsApp atau Email.',
+          ),
+        );
+      } else {
+        window.location.href = mailtoHref;
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -283,8 +302,18 @@ export function ContactSection() {
                     )}
                   </button>
                 </div>
-                <div className="mt-3 pt-3 border-t border-[#F3F6FA]/10 font-mono text-xs text-[#94A3B8]">
-                  {pick('Location', 'Lokasi')}:{' '}
+                <div className="mt-3 pt-3 border-t border-[#F3F6FA]/10 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#94A3B8]">
+                  <span>
+                    WhatsApp:{' '}
+                    <a
+                      href={PROFILE.whatsappUrlBase}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#6EE7B7] hover:underline"
+                    >
+                      {PROFILE.whatsappNumber}
+                    </a>
+                  </span>
                   <span className="text-[#CBD5E1]">{PROFILE.location}</span>
                 </div>
               </SpotlightCard>
@@ -351,8 +380,22 @@ export function ContactSection() {
                     </h3>
                   </div>
                   <span className="font-mono text-xs text-[#22D3EE]">
-                    {pick('Email · WhatsApp · Copy', 'Email · WhatsApp · Salin')}
+                    {pick('Edge API · WhatsApp · Email', 'Edge API · WhatsApp · Email')}
                   </span>
+                </div>
+
+                {/* Honeypot anti-bot field (hidden from human visitors & assistive tech) */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="brief-website-hp">Website</label>
+                  <input
+                    id="brief-website-hp"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
                 </div>
 
                 {/* Step 1: Project Scope */}
@@ -517,14 +560,18 @@ export function ContactSection() {
 
                 {/* Multi-Channel Delivery Controls */}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <MagneticButton
-                    as="a"
-                    href={mailtoHref}
-                    className="btn-sheen inline-flex items-center gap-2 rounded-xl bg-[#22D3EE] px-4.5 py-3 text-sm font-semibold text-[#070B12] shadow-[0_10px_28px_rgba(34,211,238,0.28)] hover:bg-[#38E0F8] transition-colors"
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-sheen cursor-pointer inline-flex items-center gap-2 rounded-xl bg-[#22D3EE] px-4.5 py-3 text-sm font-semibold text-[#070B12] shadow-[0_10px_28px_rgba(34,211,238,0.28)] hover:bg-[#38E0F8] transition-colors disabled:opacity-60"
                   >
                     <PaperPlaneTilt size={17} weight="bold" aria-hidden="true" />
-                    <span>{pick('Send via Email', 'Kirim via Email')}</span>
-                  </MagneticButton>
+                    <span>
+                      {isSubmitting
+                        ? pick('Sending...', 'Mengirim...')
+                        : pick('Send Brief Directly', 'Kirim Brief Langsung')}
+                    </span>
+                  </button>
 
                   <a
                     href={whatsappHref}
@@ -535,6 +582,15 @@ export function ContactSection() {
                     <WhatsappLogo size={18} weight="fill" aria-hidden="true" />
                     <span>{pick('WhatsApp Brief', 'Kirim WhatsApp')}</span>
                   </a>
+
+                  <MagneticButton
+                    as="a"
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-4 py-3 text-sm font-semibold text-[#22D3EE] hover:bg-[#22D3EE]/20 transition-colors"
+                  >
+                    <EnvelopeSimple size={16} weight="bold" aria-hidden="true" />
+                    <span>{pick('Email App', 'Aplikasi Email')}</span>
+                  </MagneticButton>
 
                   <button
                     type="button"
@@ -553,17 +609,22 @@ export function ContactSection() {
                       </>
                     )}
                   </button>
-
-                  {import.meta.env.VITE_CONTACT_ENDPOINT && (
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-[#22D3EE]/40 bg-[#22D3EE]/10 px-4 py-3 text-sm font-semibold text-[#22D3EE] hover:bg-[#22D3EE]/20 transition-colors disabled:opacity-60"
-                    >
-                      <span>{isSubmitting ? 'Sending...' : pick('Submit Direct', 'Kirim Langsung')}</span>
-                    </button>
-                  )}
                 </div>
+
+                {submittedRef && (
+                  <div
+                    role="status"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#10B981]/40 bg-[#10B981]/12 px-4 py-2.5 font-mono text-xs text-[#6EE7B7]"
+                  >
+                    <span>
+                      {pick(
+                        'Brief recorded securely on Cloudflare Edge.',
+                        'Brief tercatat aman di Cloudflare Edge.',
+                      )}
+                    </span>
+                    <span className="font-semibold text-[#F3F6FA]">ID: {submittedRef}</span>
+                  </div>
+                )}
               </form>
             </SpotlightCard>
           </div>

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpenText,
   Compass,
   Copy,
   FilePdf,
@@ -14,10 +15,11 @@ import {
   LinkedinLogo,
   MagnifyingGlass,
   TerminalWindow,
+  WhatsappLogo,
   X,
 } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
-import { CASE_STUDIES, NAV_ITEMS, PROFILE } from '../data/portfolioData';
+import { CASE_STUDIES, ENGINEERING_NOTES, NAV_ITEMS, PROFILE } from '../data/portfolioData';
 import type { SectionId } from '../types/portfolio';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
@@ -26,6 +28,7 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   onNavigate: (id: SectionId) => void;
   onOpenProject: (projectId: string) => void;
+  onOpenNote: (noteId: string) => void;
   onOpenCv: () => void;
 }
 
@@ -34,6 +37,7 @@ export function CommandPalette({
   onOpenChange,
   onNavigate,
   onOpenProject,
+  onOpenNote,
   onOpenCv,
 }: CommandPaletteProps) {
   const { lang, toggleLang, pick } = useLanguage();
@@ -41,11 +45,9 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    if (!open) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        onOpenChange(!open);
-      } else if (event.key === 'Escape' && open) {
+      if (event.key === 'Escape') {
         event.preventDefault();
         onOpenChange(false);
       }
@@ -209,6 +211,35 @@ export function CommandPalette({
 
                 <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
 
+                <Command.Group heading={pick('Engineering Notes', 'Catatan Teknis')}>
+                  {ENGINEERING_NOTES.map((note) => (
+                    <Command.Item
+                      key={note.id}
+                      value={`${note.code} ${note.title} ${note.titleId} ${note.tags.join(' ')}`}
+                      onSelect={() => {
+                        onOpenChange(false);
+                        onOpenNote(note.id);
+                      }}
+                      className="cursor-pointer flex items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm text-[#CBD5E1] transition-colors"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <BookOpenText size={16} className="shrink-0 text-[#22D3EE]" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold text-[#F3F6FA]">
+                            {pick(note.title, note.titleId)}
+                          </span>
+                          <span className="block truncate font-mono text-[11px] text-[#94A3B8]">
+                            {note.code} · {note.tags.join(' / ')}
+                          </span>
+                        </span>
+                      </span>
+                      <ArrowRight size={14} className="shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+
+                <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
+
                 <Command.Group heading={pick('Quick Actions', 'Aksi Cepat')}>
                   <Command.Item
                     value="preview download cv resume pdf"
@@ -272,6 +303,23 @@ export function CommandPalette({
                       </span>
                     </span>
                     <ArrowRight size={14} className="text-[#94A3B8]" aria-hidden="true" />
+                  </Command.Item>
+
+                  <Command.Item
+                    value="whatsapp chat direct contact"
+                    onSelect={() => {
+                      onOpenChange(false);
+                      window.open(PROFILE.whatsappUrlBase, '_blank', 'noopener,noreferrer');
+                    }}
+                    className="cursor-pointer flex items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm text-[#CBD5E1] transition-colors"
+                  >
+                    <span className="flex items-center gap-3">
+                      <WhatsappLogo size={16} weight="fill" className="text-[#10B981]" aria-hidden="true" />
+                      <span className="font-medium text-[#F3F6FA]">
+                        {pick(`Chat on WhatsApp (${PROFILE.whatsappNumber})`, `Chat WhatsApp (${PROFILE.whatsappNumber})`)}
+                      </span>
+                    </span>
+                    <ArrowUpRight size={14} className="text-[#94A3B8]" aria-hidden="true" />
                   </Command.Item>
 
                   <Command.Item

@@ -16,11 +16,11 @@ const ENGINEERING_COLOPHON = [
   'TypeScript',
   'Vite',
   'Tailwind CSS v4',
+  'Cloudflare Workers',
   'GSAP',
   'Motion',
   'Lenis',
-  'cmdk',
-  'Sonner',
+  'Vitest',
 ] as const;
 
 interface FooterProps {

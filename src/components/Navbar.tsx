@@ -7,6 +7,7 @@ import type { SectionId } from '../types/portfolio';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface NavbarProps {
+  activeSection: SectionId;
   onNavigate: (id: SectionId) => void;
   onMobileMenuChange?: (open: boolean) => void;
   onOpenCommand?: () => void;
@@ -15,10 +16,15 @@ interface NavbarProps {
 
 const DESKTOP_NAV_ITEMS = NAV_ITEMS.filter((item) => item.id !== 'hero');
 
-export function Navbar({ onNavigate, onMobileMenuChange, onOpenCommand, onOpenCv }: NavbarProps) {
+export function Navbar({
+  activeSection,
+  onNavigate,
+  onMobileMenuChange,
+  onOpenCommand,
+  onOpenCv,
+}: NavbarProps) {
   const { lang, setLang, pick } = useLanguage();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -49,7 +55,6 @@ export function Navbar({ onNavigate, onMobileMenuChange, onOpenCommand, onOpenCv
 
   const handleNavClick = useCallback(
     (id: SectionId) => {
-      setActiveSection(id);
       if (mobileOpenRef.current) {
         setDrawerState(false, false);
       }
@@ -63,65 +68,6 @@ export function Navbar({ onNavigate, onMobileMenuChange, onOpenCommand, onOpenCv
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
-
-    const visibleRatios = new Map<SectionId, number>();
-    const sectionIds = NAV_ITEMS.map((item) => item.id);
-
-    const resolveActiveSection = () => {
-      let bestId: SectionId | null = null;
-      let bestRatio = 0;
-      for (const id of sectionIds) {
-        const ratio = visibleRatios.get(id) ?? 0;
-        if (ratio > bestRatio) {
-          bestRatio = ratio;
-          bestId = id;
-        }
-      }
-      if (bestId) {
-        setActiveSection(bestId);
-        return;
-      }
-
-      const thresholdY = window.innerHeight * 0.35;
-      let fallbackId: SectionId = 'hero';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= thresholdY) {
-          fallbackId = id;
-        }
-      }
-      setActiveSection(fallbackId);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id as SectionId;
-          visibleRatios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-        resolveActiveSection();
-      },
-      { rootMargin: '-20% 0px -50% 0px', threshold: [0, 0.15, 0.35, 0.6] },
-    );
-
-    const observedElements: HTMLElement[] = [];
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-        observedElements.push(el);
-      }
-    }
-
-    return () => {
-      observedElements.forEach((el) => observer.unobserve(el));
-      observer.disconnect();
-    };
   }, []);
 
   useEffect(() => {

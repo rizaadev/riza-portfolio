@@ -625,6 +625,19 @@ export function ProjectsShowcaseSection({ onOpenProject }: ProjectsShowcaseSecti
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {featuredStudy.liveUrl && (
+                        <a
+                          href={featuredStudy.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${featuredStudy.title} live demo`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-400/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-300 transition-colors hover:border-emerald-300 hover:text-emerald-200"
+                        >
+                          <span>{pick('Live Demo', 'Demo Live')}</span>
+                          <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+                        </a>
+                      )}
+
                       <a
                         href={featuredStudy.githubUrl}
                         target="_blank"
@@ -754,6 +767,19 @@ export function ProjectsShowcaseSection({ onOpenProject }: ProjectsShowcaseSecti
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
+                          {study.liveUrl && (
+                            <a
+                              href={study.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open ${study.title} live demo`}
+                              className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/35 bg-emerald-400/10 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:border-emerald-300 hover:text-emerald-200"
+                            >
+                              <span>Live</span>
+                              <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+                            </a>
+                          )}
+
                           <a
                             href={study.githubUrl}
                             target="_blank"

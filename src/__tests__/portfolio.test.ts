@@ -1,0 +1,178 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  CAPABILITIES,
+  CASE_STUDIES,
+  ENGINEERING_NOTES,
+  EXPERIENCES,
+  NAV_ITEMS,
+  OPEN_SOURCE_REPOS,
+  PROFILE,
+} from '../data/portfolioData';
+import { CASE_SEO_MAP, NOTE_SEO_MAP, resolveDynamicSeo } from '../data/seoMeta';
+import { applySecurityHeaders, handleContactRequest } from '../../worker/index';
+
+describe('Portfolio data & bilingual integrity', () => {
+  it('configures real contact channels for WhatsApp and email', () => {
+    expect(PROFILE.email).toBe('rijalumami000@gmail.com');
+    expect(PROFILE.emailHref).toBe('mailto:rijalumami000@gmail.com');
+    expect(PROFILE.whatsappUrlBase).toBe('https://wa.me/62895323861966');
+    expect(PROFILE.githubUrl).toBe('https://github.com/rizaadev');
+  });
+
+  it('has unique case study IDs, matching SEO entries, and complete ID/EN text', () => {
+    const ids = new Set(CASE_STUDIES.map((study) => study.id));
+    expect(ids.size).toBe(CASE_STUDIES.length);
+
+    for (const study of CASE_STUDIES) {
+      expect(CASE_SEO_MAP[study.id]).toBeDefined();
+      expect(study.subtitle.trim().length).toBeGreaterThan(0);
+      expect(study.subtitleId.trim().length).toBeGreaterThan(0);
+      expect(study.summary.trim().length).toBeGreaterThan(0);
+      expect(study.summaryId.trim().length).toBeGreaterThan(0);
+      expect(study.githubUrl.startsWith('https://github.com/rizaadev/')).toBe(true);
+      expect(study.beforeAfter.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('has complete interactive reader sections and SEO metadata for every engineering note', () => {
+    for (const note of ENGINEERING_NOTES) {
+      expect(NOTE_SEO_MAP[note.id]).toBeDefined();
+      expect(note.sections.length).toBeGreaterThanOrEqual(2);
+      expect(note.codeSnippet.code.trim().length).toBeGreaterThan(10);
+      for (const sec of note.sections) {
+        expect(sec.heading.trim().length).toBeGreaterThan(0);
+        expect(sec.headingId.trim().length).toBeGreaterThan(0);
+        expect(sec.body.trim().length).toBeGreaterThan(0);
+        expect(sec.bodyId.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('keeps bilingual labels populated for navigation, capabilities, repos, and experience', () => {
+    for (const nav of NAV_ITEMS) {
+      expect(nav.label.trim().length).toBeGreaterThan(0);
+      expect(nav.labelId.trim().length).toBeGreaterThan(0);
+    }
+    for (const cap of CAPABILITIES) {
+      expect(cap.titleId.trim().length).toBeGreaterThan(0);
+      expect(cap.deliverablesId.length).toBe(cap.deliverables.length);
+    }
+    for (const repo of OPEN_SOURCE_REPOS) {
+      expect(repo.url.startsWith('https://github.com/rizaadev/')).toBe(true);
+      expect(repo.summaryId.trim().length).toBeGreaterThan(0);
+    }
+    for (const exp of EXPERIENCES) {
+      expect(exp.summaryId.trim().length).toBeGreaterThan(0);
+      expect(exp.highlightsId.length).toBe(exp.highlights.length);
+    }
+  });
+});
+
+describe('Dynamic Edge SEO resolver', () => {
+  it('resolves case study metadata for ?case=<id>', () => {
+    const seo = resolveDynamicSeo(new URLSearchParams('case=ppdb-saas'));
+    expect(seo.title).toContain('SPMB / PMBM Multi-Tenant SaaS');
+    expect(seo.pathQuery).toBe('?case=ppdb-saas');
+  });
+
+  it('resolves engineering note metadata for ?note=<id>', () => {
+    const seo = resolveDynamicSeo(new URLSearchParams('note=note-presigned'));
+    expect(seo.title).toContain('Direct-to-MinIO');
+    expect(seo.pathQuery).toBe('?note=note-presigned');
+  });
+
+  it('falls back to locale-specific default metadata for unknown IDs', () => {
+    const idSeo = resolveDynamicSeo(new URLSearchParams('case=non-existent&lang=id'));
+    expect(idSeo.title).toContain('Developer Web & Mobile');
+    const enSeo = resolveDynamicSeo(new URLSearchParams(''));
+    expect(enSeo.title).toContain('Software Engineer');
+  });
+});
+
+describe('Cloudflare Worker /api/contact & security headers', () => {
+  it('rejects non-POST methods with 405', async () => {
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'GET',
+    });
+    const res = await handleContactRequest(req, {});
+    expect(res.status).toBe(405);
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
+  it('rejects non-JSON content types with 415', async () => {
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'hello',
+    });
+    const res = await handleContactRequest(req, {});
+    expect(res.status).toBe(415);
+  });
+
+  it('rejects oversized payloads with 413', async () => {
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: 'Web', timeline: '1-3 Months', note: 'x'.repeat(9000) }),
+    });
+    const res = await handleContactRequest(req, {});
+    expect(res.status).toBe(413);
+  });
+
+  it('validates contact or note presence', async () => {
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: 'Web Full-Stack', timeline: '1-3 Bulan' }),
+    });
+    const res = await handleContactRequest(req, {});
+    expect(res.status).toBe(400);
+  });
+
+  it('silently accepts honeypot spam without logging', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: 'Web',
+        timeline: 'Now',
+        contact: 'bot@spam.example',
+        website: 'https://spam.example',
+      }),
+    });
+    const res = await handleContactRequest(req, {});
+    expect(res.status).toBe(200);
+    expect(logSpy).not.toHaveBeenCalled();
+    logSpy.mockRestore();
+  });
+
+  it('accepts valid briefs with a generated briefId and structured JSON log', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const req = new Request('https://rija-portfolio.rizaa.workers.dev/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: 'Full-Stack Web / SaaS',
+        timeline: '1-3 Months',
+        name: 'Nadia',
+        contact: 'nadia@example.com',
+        note: 'Need a multi-tenant Go + React dashboard',
+      }),
+    });
+    const res = await handleContactRequest(req, {});
+    const data = (await res.json()) as { ok: boolean; briefId: string };
+    expect(res.status).toBe(200);
+    expect(data.ok).toBe(true);
+    expect(data.briefId).toMatch(/^brf_/);
+    expect(logSpy).toHaveBeenCalledOnce();
+    logSpy.mockRestore();
+  });
+
+  it('attaches production security headers', () => {
+    const secured = applySecurityHeaders(new Response('ok'));
+    expect(secured.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(secured.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(secured.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+  });
+});

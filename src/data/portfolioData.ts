@@ -40,9 +40,10 @@ export const PROFILE: ProfileInfo = {
   availability: 'Available for Product Engineering & Advisory',
   availabilityId: 'Terbuka untuk Product Engineering & Kolaborasi',
   location: 'Lampung, Indonesia (UTC+7 / WIB)',
-  email: 'hello@rija.dev',
-  emailHref: 'mailto:hello@rija.dev',
-  whatsappUrlBase: 'https://wa.me/',
+  email: 'rijalumami000@gmail.com',
+  emailHref: 'mailto:rijalumami000@gmail.com',
+  whatsappUrlBase: 'https://wa.me/62895323861966',
+  whatsappNumber: '+62 895-3238-61966',
   githubUrl: 'https://github.com/rizaadev',
   linkedinUrl: 'https://www.linkedin.com/in/rija-dev',
   cvUrl: '/CV-Rijal-Umami.pdf',
@@ -1140,7 +1141,8 @@ export const ENGINEERING_NOTES: readonly EngineeringNote[] = [
   {
     id: 'note-multitenant',
     code: 'NOTE // 01',
-    readTime: 'Architecture',
+    readTime: '4 min • Architecture',
+    readTimeId: '4 mnt • Arsitektur',
     title: 'Multi-Tenant Isolation with Go Middleware & Caddy On-Demand TLS',
     titleId: 'Isolasi Multi-Tenant dengan Middleware Go & Caddy On-Demand TLS',
     excerpt:
@@ -1148,11 +1150,55 @@ export const ENGINEERING_NOTES: readonly EngineeringNote[] = [
     excerptId:
       'Bagaimana resolusi slug subdomain dan endpoint verifikasi TLS internal mengamankan domain kustom tiap lembaga tanpa konfigurasi manual.',
     tags: ['Go', 'PostgreSQL', 'Caddy TLS'],
+    relatedRepoUrl: 'https://github.com/rizaadev/ppdb',
+    sections: [
+      {
+        heading: '1. Resolving Tenant Context at the Edge of Every Request',
+        headingId: '1. Resolusi Konteks Tenant di Lapisan Awal Request',
+        body: 'Instead of scattering tenant checks across handlers, a single chi middleware inspects the Host header (custom domain or subdomain) and optional X-Tenant-Slug fallback, resolves the tenant record once via pgx, and injects an immutable TenantContext into r.Context().',
+        bodyId:
+          'Alih-alih menyebar pengecekan tenant di setiap handler, satu middleware chi membaca header Host (domain kustom atau subdomain) serta fallback X-Tenant-Slug, mengambil data tenant sekali via pgx, lalu menyuntikkan TenantContext immutable ke dalam r.Context().',
+      },
+      {
+        heading: '2. Safe On-Demand TLS Without Certificate Abuse',
+        headingId: '2. Caddy On-Demand TLS Aman dari Penyalahgunaan Sertifikat',
+        body: 'Caddy asks /internal/tls/verify?domain=<host> before issuing an ACME certificate. Returning HTTP 200 strictly for verified active tenants guarantees zero manual reverse-proxy edits while blocking arbitrary wildcard certificate exhaustion.',
+        bodyId:
+          'Caddy menanyakan /internal/tls/verify?domain=<host> sebelum menerbitkan sertifikat ACME. Dengan hanya mengembalikan HTTP 200 untuk domain lembaga terverifikasi, onboarding HTTPS berjalan otomatis tanpa edit Nginx manual sekaligus mencegah serangan kuota sertifikat.',
+      },
+      {
+        heading: '3. Scoped Queries & Terminology Adaptation',
+        headingId: '3. Isolasi Query & Adaptasi Terminologi Lembaga',
+        body: 'Every repository method requires tenant.ID as its first argument. The same backend cleanly renders SPMB (school), PMBM (madrasah), or Mandiri (pesantren) labels and color themes from tenant metadata.',
+        bodyId:
+          'Setiap fungsi repository mewajibkan tenant.ID sebagai parameter pertama. Satu backend yang sama otomatis menyesuaikan label SPMB (sekolah), PMBM (madrasah), atau Mandiri (pesantren) beserta tema warna dari metadata tenant.',
+      },
+    ],
+    codeSnippet: {
+      filename: 'internal/tls/verify_handler.go',
+      language: 'Go',
+      summary: 'Internal Caddy ask endpoint verifying custom tenant domains before SSL issuance.',
+      summaryId: 'Endpoint internal untuk Caddy yang memverifikasi domain kustom tenant sebelum penerbitan SSL.',
+      code: `func (h *Handler) VerifyDomain(w http.ResponseWriter, r *http.Request) {
+  domain := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain")))
+  if domain == "" {
+    w.WriteHeader(http.StatusBadRequest)
+    return
+  }
+  allowed, err := h.tenants.IsActiveCustomDomain(r.Context(), domain)
+  if err != nil || !allowed {
+    w.WriteHeader(http.StatusForbidden)
+    return
+  }
+  w.WriteHeader(http.StatusOK)
+}`,
+    },
   },
   {
     id: 'note-presigned',
     code: 'NOTE // 02',
-    readTime: 'Performance',
+    readTime: '3 min • Performance',
+    readTimeId: '3 mnt • Performa',
     title: 'Direct-to-MinIO Presigned Uploads + Client Compression',
     titleId: 'Unggah Presigned Langsung ke MinIO + Kompresi Klien',
     excerpt:
@@ -1160,11 +1206,48 @@ export const ENGINEERING_NOTES: readonly EngineeringNote[] = [
     excerptId:
       'Menghilangkan lonjakan memori server saat puncak pendaftaran dengan kompresi gambar di browser dan unggah langsung ke object storage.',
     tags: ['MinIO / S3', 'React', 'Scale'],
+    relatedRepoUrl: 'https://github.com/rizaadev/ppdb',
+    sections: [
+      {
+        heading: '1. Why Proxying Multipart Uploads Breaks Under Peak Load',
+        headingId: '1. Mengapa Proxy Multipart Rentan Saat Puncak Pendaftaran',
+        body: 'During student enrollment peaks, hundreds of parents upload 5–12 MB phone photos simultaneously. Buffering those binaries through the API server spikes RAM usage and ties up worker goroutines.',
+        bodyId:
+          'Saat puncak pendaftaran, ratusan orang tua mengunggah foto berkas 5–12 MB secara bersamaan. Mem-buffer file tersebut lewat API server memicu lonjakan RAM dan mengikat koneksi server terlalu lama.',
+      },
+      {
+        heading: '2. Client-Side Downscaling + Short-Lived Presigned PUT',
+        headingId: '2. Kompresi di Browser + Presigned PUT Berumur Pendek',
+        body: 'The React wizard compresses photos in-browser before requesting a 5-minute presigned PUT URL scoped to tenant_id/registration_id/doc_type. The API verifies MIME & byte ceiling, then the browser uploads straight to MinIO/S3.',
+        bodyId:
+          'Wizard React mengompresi foto langsung di browser sebelum meminta presigned PUT URL berdurasi 5 menit khusus untuk tenant_id/registration_id/doc_type. Server cukup memvalidasi MIME & batas ukuran, lalu browser mengunggah langsung ke MinIO/S3.',
+      },
+    ],
+    codeSnippet: {
+      filename: 'src/lib/uploadDocument.ts',
+      language: 'TypeScript',
+      summary: 'Two-step presigned upload contract keeping large binary streams off the Go API.',
+      summaryId: 'Kontrak unggah presigned dua tahap agar aliran file biner tidak membebani Go API.',
+      code: `export async function uploadToPresignedUrl(
+  presignUrl: string,
+  compressedBlob: Blob,
+): Promise<void> {
+  const res = await fetch(presignUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': compressedBlob.type },
+    body: compressedBlob,
+  });
+  if (!res.ok) {
+    throw new Error('Direct object storage upload failed');
+  }
+}`,
+    },
   },
   {
     id: 'note-flutter-web',
     code: 'NOTE // 03',
-    readTime: 'Craft',
+    readTime: '3 min • Craft',
+    readTimeId: '3 mnt • Craft',
     title: 'Designing Calm 60fps Interfaces Across Web & Flutter',
     titleId: 'Merancang Antarmuka 60fps yang Tenang di Web & Flutter',
     excerpt:
@@ -1172,6 +1255,34 @@ export const ENGINEERING_NOTES: readonly EngineeringNote[] = [
     excerptId:
       'Mengapa membatasi animasi pada properti compositor, spring pill konsisten, dan fallback reduced-motion menciptakan rasa produk kelas atas.',
     tags: ['Flutter', 'GSAP', 'UI/UX'],
+    relatedRepoUrl: 'https://github.com/rizaadev/riza-portfolio',
+    sections: [
+      {
+        heading: '1. Animate Only GPU-Composited Properties',
+        headingId: '1. Hanya Animasikan Properti GPU Compositor',
+        body: 'Animating width, height, or top/left triggers layout recalculations on every frame. Sticking strictly to transform (translate/scale) and opacity keeps both React/GSAP web pages and Flutter Impeller animations locked at 60fps.',
+        bodyId:
+          'Menganimasikan width, height, atau top/left memicu kalkulasi layout ulang di tiap frame. Dengan membatasi animasi pada transform (translate/scale) dan opacity, baik web React/GSAP maupun Flutter Impeller tetap stabil di 60fps.',
+      },
+      {
+        heading: '2. Reduced-Motion & Keyboard Focus as First-Class Defaults',
+        headingId: '2. Reduced-Motion & Fokus Keyboard sebagai Standar Bawaan',
+        body: 'Every scroll trigger, shared layoutId spring, and interactive modal checks prefers-reduced-motion and restores keyboard focus on close so polish never compromises accessibility.',
+        bodyId:
+          'Setiap scroll trigger, shared layoutId spring, dan modal interaktif selalu memeriksa prefers-reduced-motion serta mengembalikan fokus keyboard saat ditutup agar keindahan visual tetap aksesibel.',
+      },
+    ],
+    codeSnippet: {
+      filename: 'src/hooks/useMotionBudget.ts',
+      language: 'TypeScript',
+      summary: 'Compositor-only spring configuration with automatic reduced-motion bypass.',
+      summaryId: 'Konfigurasi spring khusus compositor dengan bypass otomatis untuk reduced-motion.',
+      code: `export function springOrInstant(reduced: boolean) {
+  return reduced
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 420, damping: 34 };
+}`,
+    },
   },
 ] as const;
 

@@ -175,6 +175,7 @@ export function CvPreviewModal({ open, onClose }: CvPreviewModalProps) {
                       </a>
                     </div>
                     <div>{PROFILE.email}</div>
+                    <div>WhatsApp: {PROFILE.whatsappNumber}</div>
                   </div>
                 </div>
 

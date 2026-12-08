@@ -111,7 +111,7 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-900/15 bg-white px-3 py-1 font-mono text-xs font-medium tracking-wider text-slate-800 shadow-xs">
               <Gauge size={14} weight="bold" className="text-cyan-700" aria-hidden="true" />
-              <span>05 // ENGINEERING CAPABILITIES MATRIX</span>
+              <span>{pick('05 // ENGINEERING CAPABILITIES MATRIX', '05 // MATRIKS KAPABILITAS REKAYASA')}</span>
             </div>
 
             <h2 className="mt-5 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-midnight leading-[1.08]">
@@ -328,7 +328,7 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
                           <div>
                             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-cyan-300">
                               <ShieldCheck size={15} weight="bold" aria-hidden="true" />
-                              <span>Quality Standards</span>
+                              <span>{pick('Quality Standards', 'Standar Kualitas')}</span>
                             </div>
                             <div className="mt-3.5 flex flex-wrap gap-2">
                               {activePillar.standards.map((std) => (
@@ -344,7 +344,7 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
 
                           <div className="border-t border-white/10 pt-3.5">
                             <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                              Target Benchmark
+                              {pick('Target Benchmark', 'Target Tolok Ukur')}
                             </p>
                             <p className="mt-1 font-mono text-xs font-medium text-emerald-300">
                               {activePillar.targetMetric}
@@ -357,7 +357,10 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
                     {/* Bottom CTA Strip */}
                     <div className="flex flex-col gap-4 border-t border-slate-900/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-sm text-slate-700">
-                        Need {activePillar.title.toLowerCase()} for an upcoming product or refactor?
+                        {pick(
+                          `Need ${activePillar.title.toLowerCase()} for an upcoming product or refactor?`,
+                          `Butuh ${activePillar.titleId.toLowerCase()} untuk produk baru atau pengembangan lanjutan?`,
+                        )}
                       </p>
 
                       <button
@@ -365,7 +368,7 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
                         onClick={onStartProject}
                         className="btn-sheen group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-midnight px-5 py-3 text-sm font-semibold text-alabaster transition-all hover:-translate-y-0.5 hover:bg-cyan-950"
                       >
-                        <span>Scope a Project Brief</span>
+                        <span>{pick('Scope a Project Brief', 'Susun Project Brief')}</span>
                         <ArrowRight
                           size={16}
                           weight="bold"
@@ -407,7 +410,9 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
                     style={{ backgroundColor: pillar.accent }}
                   />
                 </div>
-                <p className="mt-1 text-sm font-semibold text-midnight">{pillar.title}</p>
+                <p className="mt-1 text-sm font-semibold text-midnight">
+                  {pick(pillar.title, pillar.titleId)}
+                </p>
                 <p className="mt-0.5 font-mono text-[11px] text-slate-600">
                   {pillar.standards.slice(0, 2).join(' • ')}
                 </p>

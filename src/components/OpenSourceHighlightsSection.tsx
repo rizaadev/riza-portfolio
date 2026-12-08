@@ -19,7 +19,11 @@ import { SpotlightCard } from './SpotlightCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function OpenSourceHighlightsSection() {
+interface OpenSourceHighlightsSectionProps {
+  onOpenNote?: (noteId: string) => void;
+}
+
+export function OpenSourceHighlightsSection({ onOpenNote }: OpenSourceHighlightsSectionProps) {
   const { pick } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -182,7 +186,7 @@ export function OpenSourceHighlightsSection() {
                 <article key={note.id} className="py-4 first:pt-1 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
                     <span className="font-semibold text-[#0E7490]">{note.code}</span>
-                    <span>{note.readTime}</span>
+                    <span>{pick(note.readTime, note.readTimeId)}</span>
                   </div>
                   <h3 className="mt-1.5 font-display text-base sm:text-lg font-bold text-[#070B12]">
                     {pick(note.title, note.titleId)}
@@ -190,15 +194,28 @@ export function OpenSourceHighlightsSection() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
                     {pick(note.excerpt, note.excerptId)}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {note.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded bg-[#F3F6FA] border border-[#070B12]/10 px-2 py-0.5 font-mono text-[10px] text-[#334155]"
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {note.tags.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded bg-[#F3F6FA] border border-[#070B12]/10 px-2 py-0.5 font-mono text-[10px] text-[#334155]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    {onOpenNote && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenNote(note.id)}
+                        className="cursor-pointer inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#0E7490] hover:text-[#070B12] transition-colors"
                       >
-                        {t}
-                      </span>
-                    ))}
+                        <span>{pick('Read Note', 'Baca Catatan')}</span>
+                        <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}

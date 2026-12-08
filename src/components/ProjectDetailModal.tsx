@@ -293,6 +293,18 @@ export function ProjectDetailModal({
                   )}
                 </button>
 
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/12 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-400/20"
+                  >
+                    <span>{pick('Live', 'Demo')}</span>
+                    <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+                  </a>
+                )}
+
                 <a
                   href={project.githubUrl}
                   target="_blank"

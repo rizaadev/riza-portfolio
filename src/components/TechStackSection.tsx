@@ -25,7 +25,9 @@ interface LayerMetadata {
   id: StackLayer;
   index: string;
   label: string;
+  labelId: string;
   sublabel: string;
+  sublabelId: string;
   accent: string;
   badgeClass: string;
   icon: Icon;
@@ -36,7 +38,9 @@ const LAYER_ORDER: readonly LayerMetadata[] = [
     id: 'frontend',
     index: '01',
     label: 'Frontend & UI',
+    labelId: 'Frontend & UI',
     sublabel: 'Web Interface & Motion',
+    sublabelId: 'Antarmuka Web & Animasi',
     accent: '#22D3EE',
     badgeClass: 'text-[#22D3EE] border-[#22D3EE]/30 bg-[#22D3EE]/10',
     icon: Browser,
@@ -45,7 +49,9 @@ const LAYER_ORDER: readonly LayerMetadata[] = [
     id: 'mobile',
     index: '02',
     label: 'Mobile & Native',
+    labelId: 'Mobile & Lintas-OS',
     sublabel: 'iOS, Android & Offline',
+    sublabelId: 'iOS, Android & Mode Offline',
     accent: '#10B981',
     badgeClass: 'text-[#10B981] border-[#10B981]/30 bg-[#10B981]/10',
     icon: DeviceMobile,
@@ -54,7 +60,9 @@ const LAYER_ORDER: readonly LayerMetadata[] = [
     id: 'backend',
     index: '03',
     label: 'Backend & Data',
+    labelId: 'Backend & Data',
     sublabel: 'APIs, State & Edge',
+    sublabelId: 'API, Database & Edge',
     accent: '#06B6D4',
     badgeClass: 'text-[#06B6D4] border-[#06B6D4]/30 bg-[#06B6D4]/10',
     icon: Database,
@@ -63,7 +71,9 @@ const LAYER_ORDER: readonly LayerMetadata[] = [
     id: 'devops',
     index: '04',
     label: 'Quality & Delivery',
+    labelId: 'Kualitas & Rilis',
     sublabel: 'Build, CI/CD & Telemetry',
+    sublabelId: 'Build, CI/CD & Telemetri',
     accent: '#FF6B4A',
     badgeClass: 'text-[#FF6B4A] border-[#FF6B4A]/30 bg-[#FF6B4A]/10',
     icon: GitBranch,
@@ -191,7 +201,7 @@ export function TechStackSection() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#22D3EE]/25 bg-[#0E1522] px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]">
               <span className="h-2 w-2 rounded-full bg-[#22D3EE]" aria-hidden="true" />
-              06 // Engineering Stack &amp; Delivery Pipeline
+              {pick('06 // Engineering Stack & Delivery Pipeline', '06 // Stack Teknologi & Pipeline Rilis')}
             </div>
             <h2
               id="stack-heading"
@@ -214,7 +224,7 @@ export function TechStackSection() {
           <div className="flex items-center gap-3 self-start lg:self-end rounded-xl border border-[#F3F6FA]/12 bg-[#0E1522] px-4 py-3 shadow-lg">
             <Cpu size={20} weight="duotone" className="text-[#22D3EE] shrink-0" aria-hidden="true" />
             <div className="font-mono text-xs leading-snug">
-              <div className="text-[#94A3B8]">ACTIVE INSPECTOR</div>
+              <div className="text-[#94A3B8]">{pick('ACTIVE INSPECTOR', 'INSPEKTOR AKTIF')}</div>
               <div className="text-[#F3F6FA] font-medium">
                 {selectedNode.shortCode} · {selectedNode.name}
               </div>
@@ -230,7 +240,7 @@ export function TechStackSection() {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#94A3B8]">
               <Stack size={16} className="text-[#22D3EE]" aria-hidden="true" />
-              <span>End-to-End Delivery Signal</span>
+              <span>{pick('End-to-End Delivery Signal', 'Sinyal Pengiriman End-to-End')}</span>
             </div>
             <span
               ref={progressTextRef}
@@ -287,7 +297,7 @@ export function TechStackSection() {
                       LAYER {layer.index}
                     </span>
                     <span className="block truncate text-sm font-semibold text-[#F3F6FA]">
-                      {layer.label}
+                      {pick(layer.label, layer.labelId)}
                     </span>
                   </span>
                 </button>
@@ -321,9 +331,11 @@ export function TechStackSection() {
                         Layer {layer.index}
                       </div>
                       <h3 className="mt-1 font-display text-lg font-bold text-[#F3F6FA]">
-                        {layer.label}
+                        {pick(layer.label, layer.labelId)}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#94A3B8]">{layer.sublabel}</p>
+                      <p className="mt-0.5 text-xs text-[#94A3B8]">
+                        {pick(layer.sublabel, layer.sublabelId)}
+                      </p>
                     </div>
                     <span
                       className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${layer.badgeClass}`}
@@ -411,7 +423,7 @@ export function TechStackSection() {
                   NODE // {selectedNode.shortCode}
                 </span>
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#94A3B8]">
-                  Layer {selectedLayerMeta.index}: {selectedLayerMeta.label}
+                  Layer {selectedLayerMeta.index}: {pick(selectedLayerMeta.label, selectedLayerMeta.labelId)}
                 </span>
               </div>
 
@@ -463,7 +475,7 @@ export function TechStackSection() {
                 <div className="lg:col-span-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
                   <div className="rounded-xl border border-[#F3F6FA]/10 bg-[#070B12] p-4">
                     <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#94A3B8]">
-                      Architecture Patterns
+                      {pick('Architecture Patterns', 'Pola Arsitektur')}
                     </div>
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {selectedNode.patterns.map((pattern) => (
@@ -485,7 +497,7 @@ export function TechStackSection() {
 
                   <div className="rounded-xl border border-[#F3F6FA]/10 bg-[#070B12] p-4">
                     <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#94A3B8]">
-                      Deployed In Production
+                      {pick('Deployed In Production', 'Digunakan di Produksi')}
                     </div>
                     <p className="mt-2 font-mono text-sm font-medium text-[#22D3EE]">
                       {selectedNode.usedIn}

@@ -168,6 +168,7 @@ export interface ProfileInfo {
   email: string;
   emailHref: string;
   whatsappUrlBase: string;
+  whatsappNumber: string;
   githubUrl: string;
   linkedinUrl: string;
   cvUrl: string;
@@ -274,15 +275,26 @@ export interface OpenSourceRepo {
   updatedLabel: string;
 }
 
+export interface EngineeringNoteSection {
+  heading: string;
+  headingId: string;
+  body: string;
+  bodyId: string;
+}
+
 export interface EngineeringNote {
   id: string;
   code: string;
   readTime: string;
+  readTimeId: string;
   title: string;
   titleId: string;
   excerpt: string;
   excerptId: string;
   tags: string[];
+  sections: EngineeringNoteSection[];
+  codeSnippet: CodeContractSnippet;
+  relatedRepoUrl: string;
 }
 
 export interface CollaborationGuarantee {

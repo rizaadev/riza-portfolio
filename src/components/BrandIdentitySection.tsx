@@ -255,7 +255,8 @@ export function BrandIdentitySection({ onLightboxChange }: BrandIdentitySectionP
                     width={portraitAsset.width}
                     height={portraitAsset.height}
                     decoding="async"
-                    loading="eager"
+                    loading="lazy"
+                    fetchPriority="low"
                     className="h-[106%] w-full object-cover object-[50%_46%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                   <div
@@ -320,7 +321,8 @@ export function BrandIdentitySection({ onLightboxChange }: BrandIdentitySectionP
                         width={asset.width}
                         height={asset.height}
                         decoding="async"
-                        loading="eager"
+                        loading="lazy"
+                        fetchPriority="low"
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div
@@ -374,7 +376,8 @@ export function BrandIdentitySection({ onLightboxChange }: BrandIdentitySectionP
                       width={mobileAsset.width}
                       height={mobileAsset.height}
                       decoding="async"
-                      loading="eager"
+                      loading="lazy"
+                      fetchPriority="low"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <span className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#070B12]/75 text-[#F3F6FA] backdrop-blur-md transition-colors group-hover:border-[#FF6B4A]/70 group-hover:text-[#FF6B4A]">
