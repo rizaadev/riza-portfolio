@@ -10,6 +10,15 @@ import {
 } from '../data/portfolioData';
 import { CASE_SEO_MAP, NOTE_SEO_MAP, resolveDynamicSeo } from '../data/seoMeta';
 import { applySecurityHeaders, handleContactRequest } from '../../worker/index';
+import {
+  TIER_POSITIONS,
+  createRigState,
+  desiredGateLift,
+  readoutOf,
+  snapshotOf,
+  stepRig,
+  tierFromX,
+} from '../components/figures/topology-rig/model';
 
 describe('Portfolio data & bilingual integrity', () => {
   it('configures real contact channels for WhatsApp and email', () => {
@@ -174,5 +183,34 @@ describe('Cloudflare Worker /api/contact & security headers', () => {
     expect(secured.headers.get('X-Frame-Options')).toBe('DENY');
     expect(secured.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(secured.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+  });
+});
+
+describe('Topology Rig Anatomy physics model', () => {
+  it('classifies shuttle track coordinates into the right tiers', () => {
+    expect(tierFromX(TIER_POSITIONS.client)).toBe('client');
+    expect(tierFromX(TIER_POSITIONS.edge)).toBe('edge');
+    expect(tierFromX(TIER_POSITIONS.core)).toBe('core');
+  });
+
+  it('opens the Edge Zod gate only while the shuttle traverses Tier 02', () => {
+    expect(desiredGateLift(TIER_POSITIONS.edge)).toBeCloseTo(15, 2);
+    expect(desiredGateLift(TIER_POSITIONS.client)).toBe(0);
+    expect(desiredGateLift(TIER_POSITIONS.core)).toBe(0);
+  });
+
+  it('converges spring state to Core and produces honest bilingual readouts', () => {
+    const state = createRigState('client');
+    let settled = false;
+    for (let i = 0; i < 120; i++) {
+      settled = stepRig(state, TIER_POSITIONS.core, 1 / 60, false);
+    }
+    expect(settled).toBe(true);
+    const snap = snapshotOf(state);
+    expect(snap.tier).toBe('core');
+    expect(snap.coreCompress).toBeGreaterThan(0.5);
+    expect(snap.latencyMs).toBeCloseTo(18, 1);
+    expect(readoutOf(snap, true)).toContain('T03 INTI');
+    expect(readoutOf(snap, false)).toContain('T03 CORE');
   });
 });

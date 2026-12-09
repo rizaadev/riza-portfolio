@@ -1,0 +1,120 @@
+.iso.topology-rig-host[data-theme="light"] {
+  --anatomy-card: #ffffff;
+  --anatomy-paper: #ffffff;
+  --anatomy-face: #f8fafc;
+  --anatomy-top: #ffffff;
+  --anatomy-shade-0: #cfd8e3;
+  --anatomy-shade-1: #dde5ee;
+  --anatomy-shade-2: #eaf0f6;
+  --anatomy-shade-3: #f4f7fb;
+  --anatomy-lit-top: #cffafe;
+  --anatomy-lit-shade: #a5f3fc;
+  --anatomy-hi: #0f172a;
+  --anatomy-mid: #64748b;
+  --anatomy-lo: #94a3b8;
+  --anatomy-faint: #cbd5e1;
+  --anatomy-lit: #0e7490;
+  --anatomy-text: #334155;
+  --anatomy-strong: #070b12;
+  --anatomy-muted: #64748b;
+  --anatomy-halo: #64748b;
+  --anatomy-halo-opacity: 0.24;
+  --anatomy-dot: #1e293b;
+  --anatomy-mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+}
+
+.topology-rig-host .iso-figure {
+  margin: 0;
+}
+
+.topology-rig-host .iso-plate {
+  padding: 40px 14px 44px;
+  border-radius: 14px;
+  background: var(--anatomy-card);
+  box-shadow: 0 0 0 1px rgba(7, 11, 18, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.topology-rig-host .iso-plate-corners {
+  inset: 14px 16px;
+}
+
+.topology-rig-host .iso-plate-corner[data-corner="fig"] {
+  color: #0e7490;
+  font-weight: 700;
+}
+
+.topology-rig-host .iso-plate-corner[data-corner="readout"] {
+  color: #070b12;
+  font-weight: 600;
+}
+
+.topology-rig-host .iso-legend {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.tr-stage {
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tr-stage[data-held] {
+  cursor: grabbing;
+}
+
+.tr-stage:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 4px;
+}
+
+.tr-shuttle-shadow {
+  filter: blur(4px);
+  opacity: 0.5;
+  transform: translateY(1px);
+}
+
+.iso.topology-rig-host .tr-capsule > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso.topology-rig-host .tr-capsule > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso.topology-rig-host .tr-capsule > .iso-edge {
+  stroke: var(--anatomy-lit);
+  stroke-width: 1.05px;
+}
+
+.iso.topology-rig-host .tr-needle {
+  fill: #0e7490;
+  stroke: #070b12;
+}
+
+.tr-coil {
+  stroke-linejoin: round;
+}
+
+@media (max-width: 560px) {
+  .topology-rig-host .iso-plate {
+    padding: 38px 8px 66px;
+  }
+
+  .topology-rig-host .iso-plate-corner[data-corner="hint"] {
+    bottom: 24px;
+  }
+
+  .tr-stage {
+    overflow: hidden;
+  }
+
+  .topology-rig-host .tr-stage .iso-svg {
+    width: 112%;
+    margin: -2% -6% -2%;
+  }
+}
