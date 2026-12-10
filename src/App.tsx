@@ -14,6 +14,7 @@ import { BrandIdentitySection } from './components/BrandIdentitySection';
 import { BrandInterludeSection } from './components/BrandInterludeSection';
 import { ProjectsShowcaseSection } from './components/ProjectsShowcaseSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
+import { EngineeringLabSection } from './components/EngineeringLabSection';
 import { TechStackSection } from './components/TechStackSection';
 import { OpenSourceHighlightsSection } from './components/OpenSourceHighlightsSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -391,6 +392,7 @@ export default function App() {
           <BrandInterludeSection />
           <ProjectsShowcaseSection onOpenProject={(id) => openProjectWithUrl(id, true)} />
           <CapabilitiesSection onStartProject={handleContact} />
+          <EngineeringLabSection />
           <TechStackSection />
           <OpenSourceHighlightsSection onOpenNote={(id) => openNoteWithUrl(id, true)} />
           <ExperienceSection onOpenCv={handleOpenCv} />

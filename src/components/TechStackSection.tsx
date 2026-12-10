@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
@@ -17,7 +17,12 @@ import type { Icon } from '@phosphor-icons/react';
 import { useLanguage } from '../context/LanguageContext';
 import { STACK_NODES } from '../data/portfolioData';
 import type { StackLayer, StackNode } from '../types/portfolio';
+import { LazyFigureSlot } from './iso/react/LazyFigureSlot';
 import { SpotlightCard } from './SpotlightCard';
+
+const StackSwitchboardFigure = lazy(() =>
+  import('./figures/stack-switchboard/figure').then((m) => ({ default: m.StackSwitchboardFigure })),
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -201,7 +206,7 @@ export function TechStackSection() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#22D3EE]/25 bg-[#0E1522] px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-[#22D3EE]">
               <span className="h-2 w-2 rounded-full bg-[#22D3EE]" aria-hidden="true" />
-              {pick('06 // Engineering Stack & Delivery Pipeline', '06 // Stack Teknologi & Pipeline Rilis')}
+              {pick('07 // Engineering Stack & Delivery Pipeline', '07 // Stack Teknologi & Pipeline Rilis')}
             </div>
             <h2
               id="stack-heading"
@@ -267,6 +272,17 @@ export function TechStackSection() {
               className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-[#070B12] bg-[#22D3EE] shadow-[0_0_14px_rgba(34,211,238,0.95)]"
               style={{ left: '0%' }}
             />
+          </div>
+
+          {/* Interactive Anatomy Four-Layer Delivery Switchboard */}
+          <div className="mb-5">
+            <LazyFigureSlot theme="dark" minHeightClass="min-h-[300px] sm:min-h-[360px]">
+              <StackSwitchboardFigure
+                activeLayer={selectedNode.layer}
+                activeNodeName={selectedNode.name}
+                onSelectLayer={handleSelectLayer}
+              />
+            </LazyFigureSlot>
           </div>
 
           {/* Layer Jump Chips */}

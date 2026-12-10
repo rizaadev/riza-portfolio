@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -15,7 +15,12 @@ import { useLanguage } from '../context/LanguageContext';
 import { CAPABILITIES } from '../data/portfolioData';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { CapabilityPillar } from '../types/portfolio';
+import { LazyFigureSlot } from './iso/react/LazyFigureSlot';
 import { SpotlightCard } from './SpotlightCard';
+
+const ViewportCaliperFigure = lazy(() =>
+  import('./figures/viewport-caliper/figure').then((m) => ({ default: m.ViewportCaliperFigure })),
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -242,8 +247,12 @@ export function CapabilitiesSection({ onStartProject }: CapabilitiesSectionProps
             })}
           </div>
 
-          {/* Right Panel: Selected Capability Matrix Detail */}
-          <div className="lg:col-span-7 flex">
+          {/* Right Panel: Interactive Anatomy Viewport Caliper + Selected Capability Matrix Detail */}
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            <LazyFigureSlot theme="light" minHeightClass="min-h-[340px] sm:min-h-[380px]">
+              <ViewportCaliperFigure activePillar={activeId} onSelectPillar={setActiveId} />
+            </LazyFigureSlot>
+
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activePillar.id}

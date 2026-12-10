@@ -241,7 +241,7 @@ export function ContactSection() {
                 <span className="beacon-ring absolute inline-flex h-full w-full rounded-full bg-[#10B981]" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
               </span>
-              {pick('09 // Initiate Project Brief', '09 // Mulai Diskusi Proyek')}
+              {pick('10 // Initiate Project Brief', '10 // Mulai Diskusi Proyek')}
             </div>
 
             <h2

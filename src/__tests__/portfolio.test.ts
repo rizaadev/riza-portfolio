@@ -19,6 +19,45 @@ import {
   stepRig,
   tierFromX,
 } from '../components/figures/topology-rig/model';
+import {
+  PILLAR_WIDTHS,
+  createCaliperState,
+  pillarFromWidth,
+  readoutCaliper,
+  snapshotCaliper,
+  stepCaliper,
+} from '../components/figures/viewport-caliper/model';
+import {
+  PHASE_X,
+  createBenchState,
+  desiredBenchGate,
+  phaseFromX,
+  readoutBench,
+  snapshotBench,
+  stepBench,
+} from '../components/figures/coding-bench/model';
+import {
+  createMobileRigState,
+  readoutMobileRig,
+  snapshotMobileRig,
+  stepMobileRig,
+} from '../components/figures/mobile-rig/model';
+import {
+  LOAD_LEVELS,
+  createDesktopState,
+  loadModeFromValue,
+  readoutDesktop,
+  snapshotDesktop,
+  stepDesktop,
+} from '../components/figures/desktop-profiler/model';
+import {
+  LAYER_X,
+  createSwitchboardState,
+  layerFromX,
+  readoutSwitchboard,
+  snapshotSwitchboard,
+  stepSwitchboard,
+} from '../components/figures/stack-switchboard/model';
 
 describe('Portfolio data & bilingual integrity', () => {
   it('configures real contact channels for WhatsApp and email', () => {
@@ -212,5 +251,71 @@ describe('Topology Rig Anatomy physics model', () => {
     expect(snap.latencyMs).toBeCloseTo(18, 1);
     expect(readoutOf(snap, true)).toContain('T03 INTI');
     expect(readoutOf(snap, false)).toContain('T03 CORE');
+  });
+});
+
+describe('Expanded Anatomy physics models (Fig 03–Fig 07)', () => {
+  it('registers all 10 chapters including Craft Lab in NAV_ITEMS', () => {
+    expect(NAV_ITEMS.length).toBe(10);
+    expect(NAV_ITEMS.some((item) => item.id === 'lab' && item.code === '06')).toBe(true);
+  });
+
+  it('converges Fig 03 Viewport Caliper across Mobile, Adaptive, and Desktop widths', () => {
+    expect(pillarFromWidth(390)).toBe('mobile');
+    expect(pillarFromWidth(840)).toBe('systems');
+    expect(pillarFromWidth(1440)).toBe('web');
+
+    const state = createCaliperState('web');
+    let settled = false;
+    for (let i = 0; i < 140; i++) settled = stepCaliper(state, PILLAR_WIDTHS.mobile, 1 / 60, false);
+    expect(settled).toBe(true);
+    const snap = snapshotCaliper(state);
+    expect(snap.columns).toBe(1);
+    expect(readoutCaliper(snap, true)).toContain('390 px');
+  });
+
+  it('opens the Fig 04 Compiler Bench gate during verification and shrinks gzip output at deploy', () => {
+    expect(phaseFromX(PHASE_X.edit)).toBe('edit');
+    expect(phaseFromX(PHASE_X.deploy)).toBe('deploy');
+    expect(desiredBenchGate(PHASE_X.verify)).toBeCloseTo(14, 2);
+    expect(desiredBenchGate(PHASE_X.deploy)).toBe(0);
+
+    const state = createBenchState('edit');
+    for (let i = 0; i < 140; i++) stepBench(state, PHASE_X.deploy, 1 / 60, false);
+    const snap = snapshotBench(state);
+    expect(snap.bundleKb).toBe(76);
+    expect(readoutBench(snap, false)).toContain('76 kB');
+  });
+
+  it('separates Fig 05 Mobile Rig layers and tracks Offline WAL queue honestly', () => {
+    const state = createMobileRigState(0, true);
+    for (let i = 0; i < 120; i++) stepMobileRig(state, 1, false, 1 / 60, false);
+    const snap = snapshotMobileRig(state, false);
+    expect(snap.topLift).toBeCloseTo(35, 1);
+    expect(snap.queuedOps).toBeGreaterThan(0);
+    expect(readoutMobileRig(snap, true)).toContain('OFFLINE');
+  });
+
+  it('keeps Fig 06 Desktop Profiler frame budget strictly below 16.6ms across workloads', () => {
+    expect(loadModeFromValue(LOAD_LEVELS.idle)).toBe('idle');
+    expect(loadModeFromValue(LOAD_LEVELS.stress)).toBe('stress');
+
+    const state = createDesktopState('idle');
+    for (let i = 0; i < 120; i++) stepDesktop(state, LOAD_LEVELS.stress, 1 / 60, false);
+    const snap = snapshotDesktop(state);
+    expect(snap.frameMs).toBeLessThan(16.6);
+    expect(readoutDesktop(snap, true)).toContain('60FPS');
+  });
+
+  it('locks Fig 07 Delivery Switchboard onto all 4 stack bays', () => {
+    expect(layerFromX(LAYER_X.frontend)).toBe('frontend');
+    expect(layerFromX(LAYER_X.devops)).toBe('devops');
+
+    const state = createSwitchboardState('frontend');
+    for (let i = 0; i < 140; i++) stepSwitchboard(state, LAYER_X.backend, 1 / 60, false);
+    const snap = snapshotSwitchboard(state);
+    expect(snap.layer).toBe('backend');
+    expect(snap.probeLift).toBeGreaterThan(3);
+    expect(readoutSwitchboard(snap, 'Go 1.24', false)).toContain('L03 BACKEND');
   });
 });

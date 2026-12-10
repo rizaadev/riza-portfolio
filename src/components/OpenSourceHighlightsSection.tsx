@@ -66,7 +66,7 @@ export function OpenSourceHighlightsSection({ onOpenNote }: OpenSourceHighlights
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#0E7490]/25 bg-white px-3.5 py-1 font-mono text-xs font-medium tracking-wider text-[#0E7490] shadow-xs">
               <GitBranch size={14} weight="bold" aria-hidden="true" />
-              <span>07 // {pick('OPEN-SOURCE & ENGINEERING NOTES', 'OPEN-SOURCE & CATATAN REKAYASA')}</span>
+              <span>08 // {pick('OPEN-SOURCE & ENGINEERING NOTES', 'OPEN-SOURCE & CATATAN REKAYASA')}</span>
             </div>
 
             <h2

@@ -115,7 +115,7 @@ export function ExperienceSection({ onOpenCv }: ExperienceSectionProps) {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#0E7490]/25 bg-white px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#0E7490] shadow-xs">
               <Briefcase size={14} weight="bold" aria-hidden="true" />
-              {pick('08 // Experience & Engineering Track', '08 // Pengalaman & Standar Engineering')}
+              {pick('09 // Experience & Engineering Track', '09 // Pengalaman & Standar Engineering')}
             </div>
             <h2
               id="experience-heading"

@@ -4,6 +4,7 @@ export type SectionId =
   | 'identity'
   | 'projects'
   | 'capabilities'
+  | 'lab'
   | 'stack'
   | 'opensource'
   | 'experience'

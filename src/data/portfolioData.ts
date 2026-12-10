@@ -24,10 +24,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'identity', code: '03', label: 'Identity', labelId: 'Identitas' },
   { id: 'projects', code: '04', label: 'Case Studies', labelId: 'Studi Kasus' },
   { id: 'capabilities', code: '05', label: 'Capabilities', labelId: 'Kapabilitas' },
-  { id: 'stack', code: '06', label: 'Stack', labelId: 'Teknologi' },
-  { id: 'opensource', code: '07', label: 'Open Source', labelId: 'Open Source' },
-  { id: 'experience', code: '08', label: 'Experience', labelId: 'Pengalaman' },
-  { id: 'contact', code: '09', label: 'Contact', labelId: 'Kontak' },
+  { id: 'lab', code: '06', label: 'Lab', labelId: 'Lab' },
+  { id: 'stack', code: '07', label: 'Stack', labelId: 'Teknologi' },
+  { id: 'opensource', code: '08', label: 'Open Source', labelId: 'Open Source' },
+  { id: 'experience', code: '09', label: 'Experience', labelId: 'Pengalaman' },
+  { id: 'contact', code: '10', label: 'Contact', labelId: 'Kontak' },
 ] as const;
 
 export const PROFILE: ProfileInfo = {

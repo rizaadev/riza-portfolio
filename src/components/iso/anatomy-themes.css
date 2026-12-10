@@ -1,0 +1,201 @@
+/* Shared Light & Dark Anatomy theme tokens harmonized with Rija_Portfolio */
+
+.iso.anatomy-light[data-theme="light"] {
+  --anatomy-card: #ffffff;
+  --anatomy-paper: #ffffff;
+  --anatomy-face: #f8fafc;
+  --anatomy-top: #ffffff;
+  --anatomy-shade-0: #cfd8e3;
+  --anatomy-shade-1: #dde5ee;
+  --anatomy-shade-2: #eaf0f6;
+  --anatomy-shade-3: #f4f7fb;
+  --anatomy-lit-top: #cffafe;
+  --anatomy-lit-shade: #a5f3fc;
+  --anatomy-hi: #0f172a;
+  --anatomy-mid: #64748b;
+  --anatomy-lo: #94a3b8;
+  --anatomy-faint: #cbd5e1;
+  --anatomy-lit: #0e7490;
+  --anatomy-text: #334155;
+  --anatomy-strong: #070b12;
+  --anatomy-muted: #64748b;
+  --anatomy-halo: #64748b;
+  --anatomy-halo-opacity: 0.22;
+  --anatomy-dot: #1e293b;
+  --anatomy-red: #dc2626;
+  --anatomy-green: #059669;
+  --anatomy-blue: #0e7490;
+  --anatomy-mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+}
+
+.iso.anatomy-dark[data-theme="dark"] {
+  --anatomy-card: #0b1220;
+  --anatomy-paper: #0b1220;
+  --anatomy-face: #121c2f;
+  --anatomy-top: #172338;
+  --anatomy-shade-0: #070c16;
+  --anatomy-shade-1: #0b1220;
+  --anatomy-shade-2: #0f182a;
+  --anatomy-shade-3: #142036;
+  --anatomy-lit-top: #0c3547;
+  --anatomy-lit-shade: #082736;
+  --anatomy-hi: #e2e8f0;
+  --anatomy-mid: #94a3b8;
+  --anatomy-lo: #475569;
+  --anatomy-faint: #27354d;
+  --anatomy-lit: #22d3ee;
+  --anatomy-text: #cbd5e1;
+  --anatomy-strong: #f8fafc;
+  --anatomy-muted: #94a3b8;
+  --anatomy-halo: #020617;
+  --anatomy-halo-opacity: 0.72;
+  --anatomy-dot: #e2e8f0;
+  --anatomy-red: #fb7185;
+  --anatomy-green: #34d399;
+  --anatomy-blue: #38bdf8;
+  --anatomy-mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+}
+
+.iso.anatomy-light .iso-figure,
+.iso.anatomy-dark .iso-figure {
+  margin: 0;
+}
+
+.iso.anatomy-light .iso-plate {
+  padding: 40px 14px 44px;
+  border-radius: 14px;
+  background: var(--anatomy-card);
+  box-shadow: 0 0 0 1px rgba(7, 11, 18, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.iso.anatomy-dark .iso-plate {
+  padding: 42px 16px 46px;
+  border-radius: 16px;
+  background: var(--anatomy-card);
+  box-shadow:
+    0 0 0 1px rgba(148, 163, 184, 0.16),
+    inset 0 1px 0 rgba(248, 250, 252, 0.06),
+    0 24px 52px -28px rgba(0, 0, 0, 0.85);
+}
+
+.iso.anatomy-light .iso-plate-corners,
+.iso.anatomy-dark .iso-plate-corners {
+  inset: 14px 16px;
+}
+
+.iso.anatomy-light .iso-plate-corner[data-corner="fig"] {
+  color: #0e7490;
+  font-weight: 700;
+}
+
+.iso.anatomy-dark .iso-plate-corner[data-corner="fig"] {
+  color: #22d3ee;
+  font-weight: 700;
+}
+
+.iso.anatomy-light .iso-plate-corner[data-corner="readout"] {
+  color: #070b12;
+  font-weight: 600;
+}
+
+.iso.anatomy-dark .iso-plate-corner[data-corner="readout"] {
+  color: #f3f6fa;
+  font-weight: 600;
+}
+
+.iso.anatomy-light .iso-legend {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.iso.anatomy-dark .iso-legend {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.iso.anatomy-light .iso-solid[data-lit] > .iso-top,
+.iso.anatomy-dark .iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso.anatomy-light .iso-solid[data-lit] > .iso-shade,
+.iso.anatomy-dark .iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso.anatomy-light .iso-solid[data-lit] > .iso-edge,
+.iso.anatomy-dark .iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+  stroke-width: 1.05px;
+}
+
+.iso.anatomy-light .anatomy-needle {
+  fill: #0e7490;
+  stroke: #070b12;
+}
+
+.iso.anatomy-dark .anatomy-needle {
+  fill: #22d3ee;
+  stroke: #f8fafc;
+}
+
+.iso.anatomy-stage {
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.iso.anatomy-stage[data-held],
+.anatomy-stage[data-held] {
+  cursor: grabbing;
+}
+
+.anatomy-stage {
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.anatomy-light .anatomy-stage:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 4px;
+}
+
+.anatomy-dark .anatomy-stage:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 4px;
+}
+
+.anatomy-coil {
+  stroke-linejoin: round;
+}
+
+@media (max-width: 560px) {
+  .iso.anatomy-light .iso-plate,
+  .iso.anatomy-dark .iso-plate {
+    padding: 38px 8px 68px;
+  }
+
+  .iso.anatomy-light .iso-plate-corner[data-corner="hint"],
+  .iso.anatomy-dark .iso-plate-corner[data-corner="hint"] {
+    bottom: 24px;
+  }
+
+  .anatomy-stage {
+    overflow: hidden;
+  }
+
+  .iso.anatomy-light .anatomy-stage .iso-svg,
+  .iso.anatomy-dark .anatomy-stage .iso-svg {
+    width: 110%;
+    margin: -2% -5% -2%;
+  }
+}
