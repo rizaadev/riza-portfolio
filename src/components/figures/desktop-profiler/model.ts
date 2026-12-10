@@ -2,6 +2,8 @@ import { clamp, spring, type Spring } from '../../iso/physics';
 
 export type DesktopLoadId = 'idle' | 'scroll' | 'stress';
 
+export const DESKTOP_MODES: readonly DesktopLoadId[] = ['idle', 'scroll', 'stress'];
+
 export const LOAD_LEVELS: Record<DesktopLoadId, number> = {
   idle: 0.18,
   scroll: 0.52,
@@ -9,19 +11,18 @@ export const LOAD_LEVELS: Record<DesktopLoadId, number> = {
 };
 
 export interface DesktopState {
-  load: Spring; // 0..1 workload intensity
-  needle: Spring;
+  load: Spring;
+  cursorX: Spring;
+  cursorY: Spring;
 }
 
 export interface DesktopSnapshot {
   load: number;
   mode: DesktopLoadId;
-  frameMs: number; // 3.4 .. 14.6 ms (always safely under 16.6ms 60fps ceiling)
+  frameMs: number;
   headroomMs: number;
-  jsLift: number; // vertical travel of JS bar
-  gpuLift: number; // vertical travel of GPU bar
-  knobDeg: number;
-  dialAngle: number;
+  cursorX: number;
+  cursorY: number;
 }
 
 export function loadModeFromValue(load: number): DesktopLoadId {
@@ -30,11 +31,18 @@ export function loadModeFromValue(load: number): DesktopLoadId {
   return 'stress';
 }
 
-export function createDesktopState(initial: DesktopLoadId = 'scroll'): DesktopState {
-  const v = LOAD_LEVELS[initial];
+function targetCursor(mode: DesktopLoadId): [number, number] {
+  if (mode === 'idle') return [114, 48];
+  if (mode === 'scroll') return [92, 62];
+  return [138, 68];
+}
+
+export function createDesktopState(initial: DesktopLoadId = 'idle'): DesktopState {
+  const [cx, cy] = targetCursor(initial);
   return {
-    load: { at: v, rate: 0 },
-    needle: { at: clamp(0.14 + v * 0.72, 0.1, 0.9), rate: 0 },
+    load: { at: LOAD_LEVELS[initial], rate: 0 },
+    cursorX: { at: cx, rate: 0 },
+    cursorY: { at: cy, rate: 0 },
   };
 }
 
@@ -45,9 +53,12 @@ export function stepDesktop(
   calm: boolean,
 ): boolean {
   const target = clamp(targetLoad, 0.08, 0.94);
-  const lDone = spring(state.load, target, dt, 175, 21, calm);
-  const nDone = spring(state.needle, clamp(0.14 + state.load.at * 0.72, 0.1, 0.92), dt, 145, 17, calm);
-  return lDone && nDone;
+  const mode = loadModeFromValue(target);
+  const [tx, ty] = targetCursor(mode);
+  const lDone = spring(state.load, target, dt, 165, 20, calm);
+  const xDone = spring(state.cursorX, tx, dt, 140, 18, calm);
+  const yDone = spring(state.cursorY, ty, dt, 140, 18, calm);
+  return lDone && xDone && yDone;
 }
 
 export function snapshotDesktop(state: DesktopState): DesktopSnapshot {
@@ -60,27 +71,25 @@ export function snapshotDesktop(state: DesktopState): DesktopSnapshot {
     mode,
     frameMs,
     headroomMs,
-    jsLift: load * 15,
-    gpuLift: (0.2 + load * 0.8) * 11,
-    knobDeg: load * 210,
-    dialAngle: clamp(state.needle.at, 0, 1),
+    cursorX: state.cursorX.at,
+    cursorY: state.cursorY.at,
   };
 }
 
 export function readoutDesktop(snap: DesktopSnapshot, isId: boolean): string {
-  const tag =
+  const viewName =
     snap.mode === 'idle'
-      ? 'IDLE'
+      ? 'DASHBOARD'
       : snap.mode === 'scroll'
-        ? 'SCROLL'
-        : isId
-          ? 'BEBAN PUNCAK'
-          : 'PEAK LOAD';
-  return `${tag} · ${snap.frameMs.toFixed(1)} ms / 16.6 ms · 60FPS`;
+        ? isId
+          ? 'ANALITIK'
+          : 'ANALYTICS'
+        : 'DEVTOOLS';
+  return `DESKTOP ${viewName} · ${snap.frameMs.toFixed(1)} ms · 60FPS`;
 }
 
 export function spokenDesktop(snap: DesktopSnapshot, isId: boolean): string {
   return isId
-    ? `${readoutDesktop(snap, true)}. Sisa anggaran frame ${snap.headroomMs.toFixed(1)} milidetik.`
-    : `${readoutDesktop(snap, false)}. Frame headroom ${snap.headroomMs.toFixed(1)} milliseconds.`;
+    ? `Simulasi desktop aktif: ${readoutDesktop(snap, true)}.`
+    : `Desktop simulation active: ${readoutDesktop(snap, false)}.`;
 }

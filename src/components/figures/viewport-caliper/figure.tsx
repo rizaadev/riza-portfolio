@@ -21,17 +21,17 @@ export function ViewportCaliperFigure({
     <div className="iso anatomy-light viewport-caliper-host" data-theme="light">
       <Plate
         fig="Fig 03"
-        title={pick('Responsive Viewport Caliper', 'Kaliper Viewport Responsif')}
-        hint={pick('Drag jaw or 1 · 2 · 3', 'Seret rahang atau 1 · 2 · 3')}
+        title={pick('Multi-Device Live Sync', 'Simulasi Multi-Perangkat')}
+        hint={pick('Click devices or 1 · 2 · 3', 'Klik perangkat atau 1 · 2 · 3')}
         readout={initialReadout}
         keys={[
-          { mark: 'lit', label: pick('Sliding vernier jaw', 'Rahang geser aktif') },
-          { mark: 'raised', label: pick('Elastic device viewport & grid', 'Layar elastis & kolom grid') },
-          { mark: 'dim', label: pick('390–1440 px scale & 60Hz gauge', 'Skala 390–1440 px & dial 60Hz') },
+          { mark: 'lit', label: pick('Active target device & live sync', 'Perangkat aktif & sinkronisasi') },
+          { mark: 'raised', label: pick('Desktop · Tablet · Smartphone', 'Desktop · Tablet · Smartphone') },
+          { mark: 'dim', label: pick('Shared 1–3 col design tokens', 'Token desain 1–3 kolom') },
         ]}
         caption={pick(
-          'Slide the vernier caliper jaw from 390 px mobile to 1440 px desktop to see how responsive layout grids, safe thumb zones, and 60fps budgets adapt in unison.',
-          'Geser rahang kaliper dari 390 px mobile hingga 1440 px desktop untuk melihat adaptasi grid kolom, zona jempol, dan anggaran 60fps secara terpadu.',
+          'Click any device or capability track to see how one unified codebase adapts seamlessly across 1440px Desktop, 840px Tablet, and 390px Mobile screens.',
+          'Klik perangkat atau tab kapabilitas untuk melihat satu arsitektur kode beradaptasi mulus di layar Desktop 1440px, Tablet 840px, dan Mobile 390px.',
         )}
       >
         <ViewportCaliperLive

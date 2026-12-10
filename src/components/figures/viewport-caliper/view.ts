@@ -1,56 +1,64 @@
-import { boxCorners, fitProjection, iso, type Flat, type Plan, type Point3 } from '../../iso/iso-kit';
+import { boxCorners, fitProjection, iso, sideMatrix, type Flat, type Plan, type Point3 } from '../../iso/iso-kit';
 
-export const WIDTH = 640;
+export const WIDTH = 660;
 export const HEIGHT = 345;
-export const AZIMUTH = 50;
-export const ELEVATION = 30;
+export const AZIMUTH = 62;
+export const ELEVATION = 18;
 
-export const BASE: Plan = { x: -146, y: -68, w: 296, d: 136, r: 9 };
-export const BASE_H = 9.5;
-export const FOOT_H = 4.5;
+// 1. Desktop Monitor (Left-Back)
+export const DESK_X = -152;
+export const DESK_Y = -28;
+export const DESK_W = 160;
+export const DESK_D = 7.5;
+export const DESK_Z = 22;
+export const DESK_H = 98;
 
-// Caliper main precision beam along the back
-export const BEAM_X0 = -104;
-export const BEAM_X1 = 104;
-export const BEAM_Y = -44;
-export const BEAM_D = 14;
-export const BEAM_Z = 2;
-export const BEAM_H = 9;
+// 2. Tablet (Center-Right)
+export const TAB_X = 24;
+export const TAB_Y = -4;
+export const TAB_W = 78;
+export const TAB_D = 6.5;
+export const TAB_Z = 8;
+export const TAB_H = 94;
 
-// Fixed left jaw inner face sits at SCREEN_LEFT_X
-export const SCREEN_LEFT_X = -82;
-export const SCREEN_Y = -20;
-export const SCREEN_D = 54;
-export const SCREEN_Z = 4;
-export const SCREEN_H = 11;
+// 3. Smartphone (Front-Right)
+export const MOB_X = 114;
+export const MOB_Y = 18;
+export const MOB_W = 46;
+export const MOB_D = 6.5;
+export const MOB_Z = 6;
+export const MOB_H = 84;
 
-// Right analog 60Hz cadence dial
-export const DIAL_CENTER: Flat = [122, 18];
-export const DIAL_R = 16;
-export const DIAL_Z = 3.5;
-export const DIAL_H = 8;
-export const DIAL_TOP = DIAL_Z + DIAL_H;
+const SHADOW_BOX: Plan = { x: -158, y: -32, w: 326, d: 72, r: 10 };
 
 export const P = fitProjection(
   [
-    ...boxCorners(BASE, -BASE_H - FOOT_H, 0),
-    [-108, -50, 36],
-    [108, -50, 34],
-    [DIAL_CENTER[0] + DIAL_R + 6, DIAL_CENTER[1] + DIAL_R + 4, DIAL_TOP + 4],
+    ...boxCorners(SHADOW_BOX, 0, 10),
+    [DESK_X, DESK_Y, DESK_Z + DESK_H + 10],
+    [TAB_X + TAB_W, TAB_Y + TAB_D, TAB_Z + TAB_H + 10],
+    [MOB_X + MOB_W + 6, MOB_Y + MOB_D, MOB_Z + MOB_H + 10],
   ],
   WIDTH,
   HEIGHT,
-  { pad: 22, azimuth: AZIMUTH, elevation: ELEVATION },
+  { pad: 18, azimuth: AZIMUTH, elevation: ELEVATION },
 );
 
 export const at = (point: Point3): Flat => iso(point, P);
 
 const ORIGIN = at([0, 0, 0]);
 const sub = (a: Flat, b: Flat): Flat => [a[0] - b[0], a[1] - b[1]];
-export const EX = sub(at([1, 0, 0]), ORIGIN);
 export const EZ = sub(at([0, 0, 1]), ORIGIN);
+const fine = (v: number) => Math.round(v * 100) / 100;
+export const shiftZ = (dz: number) => `translate(${fine(EZ[0] * dz)} ${fine(EZ[1] * dz)})`;
 
-const fine = (value: number) => Math.round(value * 100) / 100;
+export const DESK_FACE = sideMatrix([DESK_X + 4, DESK_Y + DESK_D + 0.15], DESK_Z + DESK_H - 4, P, 'left');
+export const DESK_FACE_W = DESK_W - 8;
+export const DESK_FACE_H = DESK_H - 8;
 
-export const shift = (dx: number, dz = 0) =>
-  `translate(${fine(EX[0] * dx + EZ[0] * dz)} ${fine(EX[1] * dx + EZ[1] * dz)})`;
+export const TAB_FACE = sideMatrix([TAB_X + 3.5, TAB_Y + TAB_D + 0.15], TAB_Z + TAB_H - 3.5, P, 'left');
+export const TAB_FACE_W = TAB_W - 7;
+export const TAB_FACE_H = TAB_H - 7;
+
+export const MOB_FACE = sideMatrix([MOB_X + 3, MOB_Y + MOB_D + 0.15], MOB_Z + MOB_H - 3, P, 'left');
+export const MOB_FACE_W = MOB_W - 6;
+export const MOB_FACE_H = MOB_H - 6;

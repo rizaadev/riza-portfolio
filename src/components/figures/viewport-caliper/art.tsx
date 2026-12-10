@@ -1,100 +1,128 @@
-import { Dots, FaceText, Line, Solid, Wire } from '../../iso/react/draw';
-import { BASE_ART, CALIPER_STATIC_ART, DIAL_ART, JAW_MOVING_ART } from './geometry';
+import { Solid, Wire } from '../../iso/react/draw';
+import { MULTI_DEVICE_ART } from './geometry';
+import type { CapabilityId } from './model';
+import {
+  DESK_FACE,
+  DESK_FACE_H,
+  DESK_FACE_W,
+  MOB_FACE,
+  MOB_FACE_H,
+  MOB_FACE_W,
+  TAB_FACE,
+  TAB_FACE_H,
+  TAB_FACE_W,
+} from './view';
 
-export const CALIPER_BASE_LAYER = (
-  <g key="caliper-base">
-    <path className="iso-halo" d={BASE_ART.halo} />
-    {BASE_ART.feet.map((parts, idx) => (
-      <g key={idx}>
-        {parts.map((paths, p) => (
-          <Solid key={p} paths={paths} tone={p ? 'mid' : 'lo'} crease="faint" />
-        ))}
+export function MultiDeviceScene({
+  activePillar,
+  deskRef,
+  tabRef,
+  mobRef,
+}: {
+  activePillar: CapabilityId;
+  deskRef: (n: SVGGElement | null) => void;
+  tabRef: (n: SVGGElement | null) => void;
+  mobRef: (n: SVGGElement | null) => void;
+}) {
+  const isWeb = activePillar === 'web';
+  const isSys = activePillar === 'systems';
+  const isMob = activePillar === 'mobile';
+
+  return (
+    <g key="multi-device-scene">
+      {/* Ground shadows */}
+      <path className="iso-halo" d={MULTI_DEVICE_ART.deskHalo} />
+      <path className="iso-halo" d={MULTI_DEVICE_ART.tabHalo} />
+      <path className="iso-halo" d={MULTI_DEVICE_ART.mobHalo} />
+
+      {/* 1. Desktop Workstation Monitor (Web Full-Stack) */}
+      <g ref={deskRef}>
+        <Solid paths={MULTI_DEVICE_ART.deskFoot} tone="lo" crease="faint" />
+        <Solid paths={MULTI_DEVICE_ART.deskNeck} tone="mid" crease="faint" />
+        <Solid paths={MULTI_DEVICE_ART.deskBody} tone={isWeb ? 'hi' : 'mid'} crease="faint" lit={isWeb} />
+        <g transform={DESK_FACE}>
+          <rect x={0} y={0} width={DESK_FACE_W} height={DESK_FACE_H} rx={2.5} fill="#0f172a" stroke={isWeb ? '#0e7490' : '#64748b'} strokeWidth={0.8} />
+          <rect x={0} y={0} width={DESK_FACE_W} height={11} rx={2.5} fill="#1e293b" />
+          <circle cx={6} cy={5.5} r={1.6} fill="#fb7185" />
+          <circle cx={11.5} cy={5.5} r={1.6} fill="#fbbf24" />
+          <circle cx={17} cy={5.5} r={1.6} fill="#34d399" />
+          <text x={25} y={7.2} fill="#e2e8f0" fontSize={4.2} fontFamily="monospace" fontWeight={700}>
+            DESKTOP · 1440px · 3-COL
+          </text>
+          {/* Sidebar + 3 synchronized columns */}
+          <rect x={0} y={11} width={28} height={DESK_FACE_H - 11} fill="#131f33" />
+          {[0, 1, 2].map((i) => (
+            <rect
+              key={i}
+              x={33 + i * 38.5}
+              y={17}
+              width={34.5}
+              height={26}
+              rx={2.2}
+              fill={isWeb && i === 0 ? '#0e7490' : '#1e293b'}
+            />
+          ))}
+          <rect x={33} y={48} width={112} height={35} rx={2.5} fill="#162236" />
+          {[10, 16, 13, 22, 19, 26, 23].map((h, i) => (
+            <rect key={i} x={40 + i * 14.2} y={78 - h} width={9.5} height={h} rx={1.2} fill={isWeb && i >= 5 ? '#22d3ee' : '#334155'} />
+          ))}
+        </g>
       </g>
-    ))}
-    <Solid paths={BASE_ART.slab} tone="mid" crease="faint" />
-    <Line d={BASE_ART.groove} tone="lo" />
-    <Line d={BASE_ART.screwRings} tone="lo" />
-    <Dots points={BASE_ART.screws} size={0.55} tone="mid" />
-    <Solid paths={BASE_ART.rulerStrip} tone="lo" crease="faint" />
-    <Line d={BASE_ART.rulerBase} tone="faint" />
-    <Line d={BASE_ART.rulerMinor} tone="lo" free />
-    <Line d={BASE_ART.rulerMajor} tone="mid" free />
-    <Dots points={BASE_ART.rulerScrews} size={0.45} tone="mid" />
-    {BASE_ART.detents.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="lo" crease="none" />
-    ))}
-  </g>
-);
 
-export const CALIPER_BACK_LAYER = (
-  <g key="caliper-back">
-    <Solid paths={CALIPER_STATIC_ART.bed} tone="lo" crease="none" flat />
-    <Line d={CALIPER_STATIC_ART.bedOutline} tone="faint" />
-    <Solid paths={CALIPER_STATIC_ART.beam} tone="mid" crease="faint" />
-    <Line d={CALIPER_STATIC_ART.beamBase} tone="faint" />
-    <Line d={CALIPER_STATIC_ART.beamMinor} tone="lo" free />
-    <Line d={CALIPER_STATIC_ART.beamMajor} tone="mid" free />
-    <Solid paths={CALIPER_STATIC_ART.endBlockR} tone="mid" crease="faint" />
-    <Dots points={CALIPER_STATIC_ART.endBlockScrews} size={0.45} tone="mid" />
-    <Solid paths={CALIPER_STATIC_ART.fixedHead} tone="mid" crease="faint" />
-    <Dots points={CALIPER_STATIC_ART.fixedScrews} size={0.45} tone="mid" />
-    <Solid paths={CALIPER_STATIC_ART.lockKnobBase} tone="lo" crease="faint" />
-    <Solid paths={CALIPER_STATIC_ART.lockKnob} tone="mid" crease="faint" />
-    <Line d={CALIPER_STATIC_ART.lockKnurl} tone="lo" free />
-    <Dots points={CALIPER_STATIC_ART.lockDot} size={0.45} tone="hi" />
-    <Solid paths={CALIPER_STATIC_ART.fixedArm} tone="mid" crease="faint" />
-    <Line d={CALIPER_STATIC_ART.fixedArmGroove} tone="faint" />
-    <FaceText transform={CALIPER_STATIC_ART.fixedLabel} size={2.4} tone="lo" anchor="middle">
-      0 px
-    </FaceText>
-  </g>
-);
+      {/* Sync Wire: Desktop -> Tablet */}
+      <Wire
+        from={MULTI_DEVICE_ART.wireDeskToTabFrom}
+        to={MULTI_DEVICE_ART.wireDeskToTabTo}
+        tone="lit"
+        flow
+        size={1.2}
+      />
 
-export const CALIPER_FRONT_RAIL_LAYER = (
-  <g key="caliper-front-rail">
-    <Solid paths={CALIPER_STATIC_ART.frontRail} tone="mid" crease="faint" />
-    <Dots points={CALIPER_STATIC_ART.frontRailScrews} size={0.42} tone="mid" />
-  </g>
-);
+      {/* 2. Adaptive Tablet (UI Systems & Design Tokens) */}
+      <g ref={tabRef}>
+        <Solid paths={MULTI_DEVICE_ART.tabBody} tone={isSys ? 'hi' : 'mid'} crease="faint" lit={isSys} />
+        <g transform={TAB_FACE}>
+          <rect x={0} y={0} width={TAB_FACE_W} height={TAB_FACE_H} rx={3} fill="#0f172a" stroke={isSys ? '#0e7490' : '#64748b'} strokeWidth={0.8} />
+          <text x={6} y={9.5} fill="#67e8f9" fontSize={4.1} fontFamily="monospace" fontWeight={700}>
+            TABLET · 840px
+          </text>
+          <rect x={6} y={14} width={TAB_FACE_W - 12} height={18} rx={2.2} fill={isSys ? '#0e7490' : '#1e293b'} />
+          <text x={10} y={24.5} fill="#f8fafc" fontSize={4.5} fontFamily="monospace" fontWeight={700}>
+            TOKEN GRID
+          </text>
+          {/* 2-column responsive layout */}
+          <rect x={6} y={37} width={27.5} height={43} rx={2.2} fill="#1e293b" />
+          <rect x={37.5} y={37} width={27.5} height={43} rx={2.2} fill="#162236" />
+          <circle cx={51} cy={58} r={7} fill={isSys ? '#22d3ee' : '#334155'} opacity={0.35} />
+          <circle cx={51} cy={58} r={3.2} fill={isSys ? '#22d3ee' : '#64748b'} />
+        </g>
+      </g>
 
-export const JAW_MOVING_LAYER = (
-  <g key="caliper-jaw">
-    <Solid paths={JAW_MOVING_ART.head} tone="mid" crease="faint" />
-    <Dots points={JAW_MOVING_ART.headScrews} size={0.45} tone="mid" />
-    <Solid paths={JAW_MOVING_ART.wheelBase} tone="lo" crease="faint" />
-    <Solid paths={JAW_MOVING_ART.wheel} tone="mid" crease="faint" />
-    <Line d={JAW_MOVING_ART.wheelKnurl} tone="lo" free />
-    <Dots points={JAW_MOVING_ART.wheelDot} size={0.45} tone="hi" />
-    <Solid paths={JAW_MOVING_ART.arm} tone="mid" crease="faint" />
-    <Solid paths={JAW_MOVING_ART.litBlock} tone="hi" crease="lo" lit />
-    <Line d={JAW_MOVING_ART.litInset} tone="lit" />
-    <Dots points={JAW_MOVING_ART.litDot} size={0.65} tone="hi" />
-    <Solid paths={JAW_MOVING_ART.pointer} tone="mid" crease="faint" />
-  </g>
-);
+      {/* Sync Wire: Tablet -> Mobile */}
+      <Wire
+        from={MULTI_DEVICE_ART.wireTabToMobFrom}
+        to={MULTI_DEVICE_ART.wireTabToMobTo}
+        tone="lit"
+        flow
+        size={1.2}
+      />
 
-export const CALIPER_DIAL_LAYER = (
-  <g key="caliper-dial">
-    <Wire
-      from={DIAL_ART.wireFrom}
-      via={DIAL_ART.wireVia}
-      to={DIAL_ART.wireTo}
-      tone="mid"
-      size={1.05}
-    />
-    <Solid paths={DIAL_ART.stand} tone="lo" crease="faint" />
-    <Dots points={DIAL_ART.standScrews} size={0.45} tone="mid" />
-    <Solid paths={DIAL_ART.puck} tone="mid" crease="faint" />
-    <Line d={DIAL_ART.band} tone="faint" free />
-    <Line d={DIAL_ART.knurl} tone="faint" free />
-    <Line d={DIAL_ART.bezel} tone="lo" />
-    <Line d={DIAL_ART.face} tone="faint" />
-    <Line d={DIAL_ART.minor} tone="lo" free />
-    <Line d={DIAL_ART.major} tone="mid" free />
-    <FaceText transform={DIAL_ART.label} size={2.5} tone="lo" anchor="middle">
-      60Hz
-    </FaceText>
-    <Solid paths={DIAL_ART.crown} tone="mid" crease="faint" />
-    <Dots points={DIAL_ART.hubDot} size={0.65} tone="hi" />
-  </g>
-);
+      {/* 3. Standing Smartphone (Cross-Platform Mobile) */}
+      <g ref={mobRef}>
+        <Solid paths={MULTI_DEVICE_ART.mobBody} tone={isMob ? 'hi' : 'mid'} crease="faint" lit={isMob} />
+        <g transform={MOB_FACE}>
+          <rect x={0} y={0} width={MOB_FACE_W} height={MOB_FACE_H} rx={3.5} fill="#0f172a" stroke={isMob ? '#0e7490' : '#64748b'} strokeWidth={0.8} />
+          <rect x={MOB_FACE_W / 2 - 7} y={3.5} width={14} height={3} rx={1.5} fill="#334155" />
+          <rect x={4.5} y={11} width={MOB_FACE_W - 9} height={22} rx={2.5} fill={isMob ? '#0e7490' : '#1e293b'} />
+          <text x={MOB_FACE_W / 2} y={24} textAnchor="middle" fill="#ffffff" fontSize={4.3} fontFamily="monospace" fontWeight={700}>
+            390px
+          </text>
+          <rect x={4.5} y={37} width={MOB_FACE_W - 9} height={14} rx={2} fill="#1e293b" />
+          <rect x={4.5} y={54} width={MOB_FACE_W - 9} height={12} rx={2} fill="#162236" />
+          {/* Thumb-zone bottom bar */}
+          <rect x={4.5} y={MOB_FACE_H - 9} width={MOB_FACE_W - 9} height={5} rx={1.5} fill={isMob ? '#22d3ee' : '#334155'} />
+        </g>
+      </g>
+    </g>
+  );
+}

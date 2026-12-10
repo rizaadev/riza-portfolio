@@ -24,17 +24,17 @@ export function DesktopProfilerFigure({
     <div className="iso anatomy-dark desktop-profiler-host" data-theme="dark">
       <Plate
         fig="Fig 06"
-        title={pick('Desktop Workstation Profiler', 'Profiler Stasiun Desktop')}
-        hint={pick('Drag load or 1 · 2 · 3', 'Seret beban atau 1 · 2 · 3')}
+        title={pick('Desktop SaaS & DevTools Simulation', 'Simulasi Aplikasi Desktop & DevTools')}
+        hint={pick('Click screen or press 1 · 2 · 3', 'Klik layar atau tekan 1 · 2 · 3')}
         readout={initialReadout}
         keys={[
-          { mark: 'lit', label: pick('JS runtime & dial needle', 'Beban JS & jarum 16.6ms') },
-          { mark: 'raised', label: pick('Ultrawide display & GPU dock', 'Monitor ultrawide & dock GPU') },
-          { mark: 'dim', label: pick('16.6ms 60fps frame budget', 'Batas frame 16.6ms (60fps)') },
+          { mark: 'lit', label: pick('Live desktop browser & pointer', 'Layar web desktop & kursor hidup') },
+          { mark: 'raised', label: pick('Pro monitor · wireless keyboard · mouse', 'Monitor pro · keyboard · mouse') },
+          { mark: 'dim', label: pick('Dashboard · Analytics · 60fps DevTools', 'Dashboard · Analitik · DevTools 60fps') },
         ]}
         caption={pick(
-          'Inspect desktop rendering budgets across Idle, Smooth Scroll, and Peak Modal states—every animation stays on GPU compositor transforms well below 16.6 ms.',
-          'Uji anggaran render desktop dari Idle, Smooth Scroll, hingga Beban Puncak—setiap animasi berjalan di GPU compositor jauh di bawah batas 16,6 ms.',
+          'Click the desktop display to step through Live SaaS Dashboard, Core Web Vitals Analytics, and Chrome DevTools 60fps frame profiling.',
+          'Klik layar desktop untuk melihat simulasi Dashboard SaaS, Analitik Core Web Vitals, dan profiler DevTools 60fps secara langsung.',
         )}
       >
         <DesktopProfilerLive

@@ -24,16 +24,16 @@ const DesktopProfilerFigure = lazy(() =>
 );
 
 const CODING_PHASES: readonly { id: CodingPhaseId; code: string; en: string; idLabel: string }[] = [
-  { id: 'edit', code: '01', en: 'Author & Types', idLabel: 'Kode & Tipe' },
-  { id: 'verify', code: '02', en: 'TSC & Vitest', idLabel: 'TSC & Vitest' },
-  { id: 'bundle', code: '03', en: 'Tree-Shake', idLabel: 'Bundling' },
-  { id: 'deploy', code: '04', en: 'Edge Live', idLabel: 'Rilis Edge' },
+  { id: 'edit', code: '01', en: 'Go API', idLabel: 'Go API' },
+  { id: 'verify', code: '02', en: 'React UI', idLabel: 'React UI' },
+  { id: 'bundle', code: '03', en: 'Flutter App', idLabel: 'Flutter App' },
+  { id: 'deploy', code: '04', en: 'Edge Deploy', idLabel: 'Rilis Edge' },
 ];
 
 const DESKTOP_LOADS: readonly { id: DesktopLoadId; en: string; idLabel: string }[] = [
-  { id: 'idle', en: 'Idle (4.9 ms)', idLabel: 'Idle (4,9 ms)' },
-  { id: 'scroll', en: 'Scroll (9.3 ms)', idLabel: 'Scroll (9,3 ms)' },
-  { id: 'stress', en: 'Peak Load (13.6 ms)', idLabel: 'Puncak (13,6 ms)' },
+  { id: 'idle', en: 'Dashboard', idLabel: 'Dashboard' },
+  { id: 'scroll', en: 'Analytics', idLabel: 'Analitik' },
+  { id: 'stress', en: 'DevTools 60fps', idLabel: 'DevTools 60fps' },
 ];
 
 export function EngineeringLabSection() {
@@ -41,7 +41,7 @@ export function EngineeringLabSection() {
   const [codingPhase, setCodingPhase] = useState<CodingPhaseId>('verify');
   const [isCycling, setIsCycling] = useState(false);
   const [mobileOnline, setMobileOnline] = useState(true);
-  const [desktopLoad, setDesktopLoad] = useState<DesktopLoadId>('scroll');
+  const [desktopLoad, setDesktopLoad] = useState<DesktopLoadId>('idle');
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -155,8 +155,8 @@ export function EngineeringLabSection() {
                 <Play size={11} weight="fill" aria-hidden="true" />
                 <span>
                   {isCycling
-                    ? pick('Running Cycle...', 'Menjalankan Siklus...')
-                    : pick('Run Build Cycle', 'Simulasikan Build')}
+                    ? pick('Typing & Reloading...', 'Mengetik & Reload...')
+                    : pick('Type & Hot-Reload', 'Ketik & Hot-Reload')}
                 </span>
               </button>
             </div>
@@ -182,10 +182,10 @@ export function EngineeringLabSection() {
                 </span>
                 <div>
                   <h3 className="font-display text-base font-bold text-[#F3F6FA]">
-                    {pick('Mobile Architecture Dissection', 'Bedah Arsitektur Mobile')}
+                    {pick('Interactive Mobile App Simulation', 'Simulasi Aplikasi Mobile')}
                   </h3>
                   <p className="font-mono text-[11px] text-[#94A3B8]">
-                    {pick('Flutter · React Native · Offline WAL', 'Flutter · React Native · WAL Offline')}
+                    {pick('Flutter · 4-Tab Live UI · Offline WAL', 'Flutter · UI 4-Tab Hidup · WAL Offline')}
                   </p>
                 </div>
               </div>
@@ -230,10 +230,10 @@ export function EngineeringLabSection() {
                 </span>
                 <div>
                   <h3 className="font-display text-base font-bold text-[#F3F6FA]">
-                    {pick('Desktop Rendering & Frame Budget', 'Performa Desktop & Frame Budget')}
+                    {pick('Desktop Web App & DevTools', 'Simulasi Desktop Web App & DevTools')}
                   </h3>
                   <p className="font-mono text-[11px] text-[#94A3B8]">
-                    {pick('60fps Compositor · Lazy Chunks · 0 CLS', 'Compositor 60fps · Lazy Chunk · 0 CLS')}
+                    {pick('SaaS Dashboard · Analytics · 60fps Profiler', 'Dashboard SaaS · Analitik · Profiler 60fps')}
                   </p>
                 </div>
               </div>

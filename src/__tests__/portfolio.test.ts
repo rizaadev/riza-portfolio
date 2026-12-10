@@ -274,16 +274,17 @@ describe('Expanded Anatomy physics models (Fig 03–Fig 07)', () => {
     expect(readoutCaliper(snap, true)).toContain('390 px');
   });
 
-  it('opens the Fig 04 Compiler Bench gate during verification and shrinks gzip output at deploy', () => {
+  it('reveals live coding lines and reaches 76 kB gzip on Edge Deploy scenario', () => {
     expect(phaseFromX(PHASE_X.edit)).toBe('edit');
     expect(phaseFromX(PHASE_X.deploy)).toBe('deploy');
     expect(desiredBenchGate(PHASE_X.verify)).toBeCloseTo(14, 2);
     expect(desiredBenchGate(PHASE_X.deploy)).toBe(0);
 
-    const state = createBenchState('edit');
-    for (let i = 0; i < 140; i++) stepBench(state, PHASE_X.deploy, 1 / 60, false);
-    const snap = snapshotBench(state);
+    const state = createBenchState('deploy');
+    for (let i = 0; i < 140; i++) stepBench(state, 1, 1 / 60, false);
+    const snap = snapshotBench(state, 'deploy');
     expect(snap.bundleKb).toBe(76);
+    expect(snap.previewReady).toBe(true);
     expect(readoutBench(snap, false)).toContain('76 kB');
   });
 

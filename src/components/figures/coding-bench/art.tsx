@@ -1,173 +1,220 @@
-import { Dots, FaceText, Line, Solid, Wire } from '../../iso/react/draw';
+import { Line, Solid, Wire } from '../../iso/react/draw';
+import { DESK_ART, MONITORS_ART, PERIPHERALS_ART } from './geometry';
+import { CODING_SCENARIOS, type CodingPhaseId } from './model';
 import {
-  BENCH_BASE_ART,
-  BENCH_RAIL_ART,
-  BUNDLER_ART,
-  GATE_BACK_ART,
-  GATE_FRONT_ART,
-  GATE_SHUTTER_ART,
-  KEYBOARD_ART,
-  PACKET_ART,
-} from './geometry';
+  IDE_SCREEN_H,
+  IDE_SCREEN_MATRIX,
+  IDE_SCREEN_W,
+  PREVIEW_SCREEN_H,
+  PREVIEW_SCREEN_MATRIX,
+  PREVIEW_SCREEN_W,
+} from './view';
 
-export const BENCH_BASE_LAYER = (
-  <g key="bench-base">
-    <path className="iso-halo" d={BENCH_BASE_ART.halo} />
-    {BENCH_BASE_ART.feet.map((parts, idx) => (
-      <g key={idx}>
-        {parts.map((paths, p) => (
-          <Solid key={p} paths={paths} tone={p ? 'mid' : 'lo'} crease="faint" />
-        ))}
+export const CODING_DESK_LAYER = (
+  <g key="coding-desk">
+    <path className="iso-halo" d={DESK_ART.halo} />
+    <Solid paths={DESK_ART.slab} tone="mid" crease="faint" />
+    <Solid paths={DESK_ART.mat} tone="lo" crease="none" flat />
+    <Line d={DESK_ART.matEdge} tone="faint" />
+  </g>
+);
+
+export const CODING_MONITORS_SHELL_LAYER = (
+  <g key="coding-monitors-shell">
+    <Solid paths={MONITORS_ART.ideFoot} tone="lo" crease="faint" />
+    <Solid paths={MONITORS_ART.ideNeck} tone="mid" crease="faint" />
+    <Solid paths={MONITORS_ART.prevFoot} tone="lo" crease="faint" />
+    <Solid paths={MONITORS_ART.prevNeck} tone="mid" crease="faint" />
+    <Wire from={MONITORS_ART.syncFrom} to={MONITORS_ART.syncTo} tone="lit" flow size={1.2} />
+    <Solid paths={MONITORS_ART.ideBody} tone="mid" crease="faint" />
+    <Solid paths={MONITORS_ART.prevBody} tone="mid" crease="faint" />
+  </g>
+);
+
+export const CODING_PERIPHERALS_STATIC_LAYER = (
+  <g key="coding-peripherals">
+    <Solid paths={PERIPHERALS_ART.kbCase} tone="mid" crease="faint" />
+    {PERIPHERALS_ART.staticKeys.map((paths, idx) => (
+      <Solid key={idx} paths={paths} tone="lo" crease="faint" />
+    ))}
+    <Solid paths={PERIPHERALS_ART.mouse} tone="mid" crease="faint" />
+    <Solid paths={PERIPHERALS_ART.mouseWheel} tone="hi" crease="none" />
+    <Solid paths={PERIPHERALS_ART.coaster} tone="lo" crease="faint" />
+    <Solid paths={PERIPHERALS_ART.mug} tone="mid" crease="faint" />
+    <Line d={PERIPHERALS_ART.mugCoffee} tone="lo" />
+  </g>
+);
+
+export const CODING_ACTIVE_KEYS_LAYER = (
+  <g key="coding-active-keys">
+    {PERIPHERALS_ART.activeKeys.map((paths, idx) => (
+      <Solid key={idx} paths={paths} tone="hi" crease="lo" lit />
+    ))}
+  </g>
+);
+
+interface LiveScreensProps {
+  phase: CodingPhaseId;
+  visibleLines: number;
+  previewReady: boolean;
+}
+
+export function CodingLiveScreens({ phase, visibleLines, previewReady }: LiveScreensProps) {
+  const sc = CODING_SCENARIOS[phase];
+  const files = ['tenant.go', 'App.tsx', 'sync_bloc.dart', 'worker.ts'];
+
+  return (
+    <g key="coding-screens">
+      {/* 1. Primary IDE Screen projected onto front monitor glass */}
+      <g transform={IDE_SCREEN_MATRIX}>
+        <rect x={0} y={0} width={IDE_SCREEN_W} height={IDE_SCREEN_H} rx={2.5} fill="#060c18" stroke="#1e293b" strokeWidth={0.7} />
+
+        {/* IDE Titlebar + Traffic lights */}
+        <rect x={0} y={0} width={IDE_SCREEN_W} height={11} rx={2.5} fill="#0e1729" />
+        <circle cx={6.5} cy={5.5} r={1.8} fill="#fb7185" />
+        <circle cx={12.5} cy={5.5} r={1.8} fill="#fbbf24" />
+        <circle cx={18.5} cy={5.5} r={1.8} fill="#34d399" />
+        <rect x={28} y={2} width={54} height={7} rx={1.5} fill="#17253d" />
+        <text x={33} y={7.2} fill="#22d3ee" fontSize={4.6} fontFamily="monospace" fontWeight={700}>
+          {sc.file}
+        </text>
+        <rect x={IDE_SCREEN_W - 36} y={2.2} width={31} height={6.6} rx={1.5} fill="#083344" stroke="#22d3ee" strokeWidth={0.35} />
+        <text x={IDE_SCREEN_W - 20.5} y={7} textAnchor="middle" fill="#67e8f9" fontSize={4.1} fontFamily="monospace" fontWeight={700}>
+          {sc.langBadge}
+        </text>
+
+        {/* Left File Explorer */}
+        <rect x={0} y={11} width={35} height={IDE_SCREEN_H - 11} fill="#0a1222" />
+        <rect x={34.5} y={11} width={0.6} height={IDE_SCREEN_H - 11} fill="#1e293b" />
+        <text x={4} y={19} fill="#64748b" fontSize={3.6} fontFamily="monospace" fontWeight={700}>
+          EXPLORER
+        </text>
+        {files.map((fname, idx) => {
+          const isCur = fname === sc.file;
+          return (
+            <g key={fname}>
+              {isCur && <rect x={1.5} y={22 + idx * 10} width={31.5} height={8.5} rx={1.2} fill="#0c3547" />}
+              <text
+                x={4.5}
+                y={27.8 + idx * 10}
+                fill={isCur ? '#67e8f9' : '#64748b'}
+                fontSize={3.8}
+                fontFamily="monospace"
+                fontWeight={isCur ? 700 : 400}
+              >
+                {fname}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Code Editor Area with real colored syntax lines */}
+        {sc.lines.slice(0, visibleLines).map((line, idx) => {
+          const y = 23 + idx * 9.8;
+          let cursorX = 46 + line.indent * 7;
+          return (
+            <g key={idx}>
+              <text x={39} y={y} fill="#475569" fontSize={4.2} fontFamily="monospace">
+                {idx + 1}
+              </text>
+              {line.tokens.map((tok, tIdx) => {
+                const startX = cursorX;
+                cursorX += tok.text.length * 2.95;
+                return (
+                  <text key={tIdx} x={startX} y={y} fill={tok.color} fontSize={4.7} fontFamily="monospace" fontWeight={600}>
+                    {tok.text}
+                  </text>
+                );
+              })}
+              {/* Glowing typing caret at the end of the active line */}
+              {idx === visibleLines - 1 && (
+                <rect x={cursorX + 1} y={y - 4.2} width={2.2} height={5.6} rx={0.4} fill="#22d3ee" />
+              )}
+            </g>
+          );
+        })}
+
+        {/* Integrated Terminal Pane at bottom of IDE */}
+        <rect x={35} y={69} width={IDE_SCREEN_W - 35} height={IDE_SCREEN_H - 69} fill="#040812" />
+        <rect x={35} y={69} width={IDE_SCREEN_W - 35} height={0.7} fill="#1e293b" />
+        <text x={40} y={76} fill="#64748b" fontSize={3.6} fontFamily="monospace" fontWeight={700}>
+          TERMINAL
+        </text>
+        <text x={40} y={83.5} fill="#cbd5e1" fontSize={4.3} fontFamily="monospace">
+          {sc.terminalCmd}
+        </text>
+        <text x={40} y={91} fill={previewReady ? '#34d399' : '#fbbf24'} fontSize={4.4} fontFamily="monospace" fontWeight={700}>
+          {previewReady ? sc.terminalOut : '⟳ compiling & running checks...'}
+        </text>
       </g>
-    ))}
-    <Solid paths={BENCH_BASE_ART.slab} tone="mid" crease="faint" />
-    <Line d={BENCH_BASE_ART.groove} tone="lo" />
-    <Line d={BENCH_BASE_ART.screwRings} tone="lo" />
-    <Dots points={BENCH_BASE_ART.screws} size={0.55} tone="mid" />
-    <Solid paths={BENCH_BASE_ART.rulerStrip} tone="lo" crease="faint" />
-    <Line d={BENCH_BASE_ART.rulerBase} tone="faint" />
-    <Line d={BENCH_BASE_ART.rulerMinor} tone="lo" free />
-    <Line d={BENCH_BASE_ART.rulerMajor} tone="mid" free />
-    <Dots points={BENCH_BASE_ART.rulerScrews} size={0.45} tone="mid" />
-    {BENCH_BASE_ART.phaseDetents.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="lo" crease="none" />
-    ))}
-  </g>
-);
 
-export const BENCH_RAIL_LAYER = (
-  <g key="bench-rails">
-    <Solid paths={BENCH_RAIL_ART.bed} tone="lo" crease="none" flat />
-    <Line d={BENCH_RAIL_ART.bedOutline} tone="faint" />
-    {BENCH_RAIL_ART.stops.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="mid" crease="faint" />
-    ))}
-    <Dots points={BENCH_RAIL_ART.stopScrews} size={0.45} tone="mid" />
-    {BENCH_RAIL_ART.rails.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="mid" crease="faint" />
-    ))}
-    <Dots points={BENCH_RAIL_ART.railScrews} size={0.42} tone="mid" />
-  </g>
-);
+      {/* 2. Companion Live Preview Monitor projected onto right monitor glass */}
+      <g transform={PREVIEW_SCREEN_MATRIX}>
+        <rect x={0} y={0} width={PREVIEW_SCREEN_W} height={PREVIEW_SCREEN_H} rx={2.5} fill="#070f1d" stroke={previewReady ? '#22d3ee' : '#1e293b'} strokeWidth={0.85} />
 
-export const KEYBOARD_STATIC_LAYER = (
-  <g key="kb-static">
-    <Solid paths={KEYBOARD_ART.monitorPlinth} tone="lo" crease="faint" />
-    <Solid paths={KEYBOARD_ART.monitorBody} tone="mid" crease="faint" />
-    <Line d={KEYBOARD_ART.monitorTopRim} tone="lo" />
-    <FaceText transform={KEYBOARD_ART.monitorLabel} size={2.4} tone="lo" anchor="middle">
-      IDE
-    </FaceText>
-    <Solid paths={KEYBOARD_ART.kbCase} tone="mid" crease="faint" />
-    <Dots points={KEYBOARD_ART.kbScrews} size={0.45} tone="mid" />
-    <Solid paths={KEYBOARD_ART.kbPlate} tone="lo" crease="none" />
-    {KEYBOARD_ART.staticKeys.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="mid" crease="faint" />
-    ))}
-    <Solid paths={KEYBOARD_ART.knobBase} tone="lo" crease="faint" />
-    <Solid paths={KEYBOARD_ART.knob} tone="mid" crease="faint" />
-    <Line d={KEYBOARD_ART.knobKnurl} tone="lo" free />
-    <Dots points={KEYBOARD_ART.knobDot} size={0.45} tone="hi" />
-    <FaceText transform={KEYBOARD_ART.kbLabel} size={2.3} tone="lo" anchor="middle">
-      CODE
-    </FaceText>
-  </g>
-);
+        {/* Preview Browser Top Bar */}
+        <rect x={0} y={0} width={PREVIEW_SCREEN_W} height={11} rx={2.5} fill="#0e1729" />
+        <circle cx={6} cy={5.5} r={1.6} fill="#22d3ee" />
+        <text x={11} y={7.2} fill="#e2e8f0" fontSize={4.5} fontFamily="monospace" fontWeight={700}>
+          {sc.previewTitle}
+        </text>
 
-export const KEYBOARD_ACTIVE_KEYS_LAYER = (
-  <g key="kb-active-keys">
-    {KEYBOARD_ART.activeKeys.map((paths, idx) => (
-      <Solid key={idx} paths={paths} tone="hi" crease="faint" />
-    ))}
-  </g>
-);
+        {/* Live Status Banner */}
+        <rect x={6} y={16} width={PREVIEW_SCREEN_W - 12} height={14} rx={2.5} fill="#0c3547" stroke="#22d3ee" strokeWidth={0.45} />
+        <text x={11} y={24.5} fill="#67e8f9" fontSize={4.8} fontFamily="monospace" fontWeight={700}>
+          {sc.previewBadge}
+        </text>
+        <circle cx={PREVIEW_SCREEN_W - 13} cy={23} r={2.3} fill={previewReady ? '#34d399' : '#fbbf24'} />
 
-export const GATE_BACK_LAYER = (
-  <g key="gate-back">
-    <Solid paths={GATE_BACK_ART.foot} tone="lo" crease="faint" />
-    <Solid paths={GATE_BACK_ART.pillarLower} tone="mid" crease="faint" />
-    <Solid paths={GATE_BACK_ART.pillarBand} tone="mid" crease="faint" />
-    <Solid paths={GATE_BACK_ART.pillarUpper} tone="mid" crease="faint" />
-  </g>
-);
+        {/* Live Rendered Component Mockup inside Preview Monitor */}
+        {phase === 'bundle' ? (
+          /* Mobile App Widget Preview when coding Flutter */
+          <g>
+            <rect x={26} y={35} width={54} height={54} rx={6} fill="#0f1b2e" stroke="#334155" strokeWidth={0.7} />
+            <rect x={44} y={38} width={18} height={2.5} rx={1.2} fill="#334155" />
+            <rect x={31} y={45} width={44} height={16} rx={2.5} fill="#083344" stroke="#22d3ee" strokeWidth={0.4} />
+            <text x={53} y={55} textAnchor="middle" fill="#67e8f9" fontSize={4.4} fontFamily="monospace" fontWeight={700}>
+              60FPS WAL
+            </text>
+            <rect x={31} y={65} width={20} height={12} rx={2} fill="#17253d" />
+            <rect x={55} y={65} width={20} height={12} rx={2} fill="#17253d" />
+            <rect x={31} y={81} width={44} height={4.5} rx={1.5} fill="#10b981" opacity={0.85} />
+          </g>
+        ) : (
+          /* Web / API / Edge Live Dashboard Cards */
+          <g>
+            <rect x={6} y={35} width={44} height={22} rx={2.5} fill="#111d32" stroke="#1e293b" strokeWidth={0.5} />
+            <text x={10} y={43} fill="#94a3b8" fontSize={3.7} fontFamily="monospace">
+              STATUS
+            </text>
+            <text x={10} y={51.5} fill="#34d399" fontSize={5.2} fontFamily="monospace" fontWeight={700}>
+              {sc.previewStatus}
+            </text>
 
-export const PACKET_LAYER = (
-  <g key="packet-shuttle">
-    <path className="iso-halo" d={PACKET_ART.halo} />
-    {PACKET_ART.bushingsBack.map((paths, idx) => (
-      <Solid key={`bb-${idx}`} paths={paths} tone="mid" crease="faint" />
-    ))}
-    <Solid paths={PACKET_ART.deck} tone="mid" crease="faint" />
-    <Solid paths={PACKET_ART.capsule} tone="hi" crease="lo" lit />
-    <Line d={PACKET_ART.capsuleInset} tone="lit" />
-    <Line d={PACKET_ART.capsuleRing} tone="hi" />
-    <Dots points={PACKET_ART.capsuleDot} size={0.65} tone="hi" />
-    {PACKET_ART.bushingsFront.map((paths, idx) => (
-      <Solid key={`bf-${idx}`} paths={paths} tone="mid" crease="faint" />
-    ))}
-    <Solid paths={PACKET_ART.pointer} tone="mid" crease="faint" />
-  </g>
-);
+            <rect x={55} y={35} width={45} height={22} rx={2.5} fill="#111d32" stroke="#1e293b" strokeWidth={0.5} />
+            <text x={59} y={43} fill="#94a3b8" fontSize={3.7} fontFamily="monospace">
+              LATENCY
+            </text>
+            <text x={59} y={51.5} fill="#22d3ee" fontSize={5.2} fontFamily="monospace" fontWeight={700}>
+              {phase === 'deploy' ? '18 ms' : '22 ms'}
+            </text>
 
-export const GATE_SHUTTER_LAYER = (
-  <g key="gate-shutter">
-    <Solid paths={GATE_SHUTTER_ART.blade} tone="hi" crease="faint" />
-    <Line d={GATE_SHUTTER_ART.bladeRim} tone="lo" />
-    <Dots points={GATE_SHUTTER_ART.pins} size={0.5} tone="hi" />
-  </g>
-);
-
-export const GATE_FRONT_LAYER = (
-  <g key="gate-front">
-    <Solid paths={GATE_FRONT_ART.foot} tone="lo" crease="faint" />
-    <Solid paths={GATE_FRONT_ART.pillarLower} tone="mid" crease="faint" />
-    <Solid paths={GATE_FRONT_ART.pillarBand} tone="mid" crease="faint" />
-    <Solid paths={GATE_FRONT_ART.pillarUpper} tone="mid" crease="faint" />
-    <Solid paths={GATE_FRONT_ART.bridge} tone="mid" crease="faint" />
-    <Line d={GATE_FRONT_ART.bridgeGroove} tone="faint" />
-    <Solid paths={GATE_FRONT_ART.beaconBase} tone="lo" crease="faint" />
-    <Solid paths={GATE_FRONT_ART.beaconCap} tone="mid" crease="faint" />
-    <Line d={GATE_FRONT_ART.beaconKnurl} tone="lo" free />
-    <Dots points={GATE_FRONT_ART.beaconDot} size={0.55} tone="hi" />
-    <FaceText transform={GATE_FRONT_ART.label} size={2.4} tone="lo" anchor="middle">
-      TSC
-    </FaceText>
-  </g>
-);
-
-export const BUNDLER_AND_DIAL_LAYER = (
-  <g key="bundler-dial">
-    <Solid paths={BUNDLER_ART.pad} tone="lo" crease="faint" />
-    <Dots points={BUNDLER_ART.padScrews} size={0.45} tone="mid" />
-    <Solid paths={BUNDLER_ART.tier1} tone="mid" crease="faint" />
-    <Solid paths={BUNDLER_ART.collar1} tone="lo" crease="none" />
-    <Solid paths={BUNDLER_ART.tier2} tone="mid" crease="faint" />
-    <Solid paths={BUNDLER_ART.collar2} tone="lo" crease="none" />
-    <Solid paths={BUNDLER_ART.tier3} tone="hi" crease="faint" />
-    <Line d={BUNDLER_ART.topRing} tone="lo" />
-    <Solid paths={BUNDLER_ART.hub} tone="mid" crease="faint" />
-    <Line d={BUNDLER_ART.hubKnurl} tone="lo" free />
-    <Dots points={BUNDLER_ART.hubDot} size={0.55} tone="hi" />
-    <Wire
-      from={BUNDLER_ART.conduitFrom}
-      via={BUNDLER_ART.conduitVia}
-      to={BUNDLER_ART.conduitTo}
-      tone="mid"
-      size={1.05}
-    />
-    <Solid paths={BUNDLER_ART.stand} tone="lo" crease="faint" />
-    <Dots points={BUNDLER_ART.standScrews} size={0.45} tone="mid" />
-    <Solid paths={BUNDLER_ART.puck} tone="mid" crease="faint" />
-    <Line d={BUNDLER_ART.band} tone="faint" free />
-    <Line d={BUNDLER_ART.knurl} tone="faint" free />
-    <Line d={BUNDLER_ART.bezel} tone="lo" />
-    <Line d={BUNDLER_ART.face} tone="faint" />
-    <Line d={BUNDLER_ART.minor} tone="lo" free />
-    <Line d={BUNDLER_ART.major} tone="mid" free />
-    <FaceText transform={BUNDLER_ART.label} size={2.5} tone="lo" anchor="middle">
-      kB
-    </FaceText>
-    <Solid paths={BUNDLER_ART.crown} tone="mid" crease="faint" />
-    <Dots points={BUNDLER_ART.hubDialDot} size={0.65} tone="hi" />
-  </g>
-);
+            {/* Mini Live Bar Chart inside Preview */}
+            <rect x={6} y={62} width={PREVIEW_SCREEN_W - 12} height={28} rx={2.5} fill="#0c1526" stroke="#1e293b" strokeWidth={0.5} />
+            {[10, 16, 12, 20, 17, 23, 19].map((h, i) => (
+              <rect
+                key={i}
+                x={12 + i * 12.2}
+                y={86 - (previewReady ? h : h * 0.45)}
+                width={8}
+                height={previewReady ? h : h * 0.45}
+                rx={1.2}
+                fill={i === 5 ? '#22d3ee' : i === 6 ? '#34d399' : '#1e3a5f'}
+              />
+            ))}
+          </g>
+        )}
+      </g>
+    </g>
+  );
+}

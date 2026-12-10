@@ -17,23 +17,23 @@ export function CodingBenchFigure({
   onSelectPhase,
 }: CodingBenchFigureProps) {
   const { isId, pick } = useLanguage();
-  const initialReadout = readoutBench(snapshotBench(createBenchState(activePhase)), isId);
+  const initialReadout = readoutBench(snapshotBench(createBenchState(activePhase), activePhase), isId);
 
   return (
     <div className="iso anatomy-dark coding-bench-host" data-theme="dark">
       <Plate
         fig="Fig 04"
-        title={pick('Code-to-Production Compiler Bench', 'Meja Kompilasi Proses Coding')}
-        hint={pick('Drag token or 1 · 2 · 3 · 4', 'Seret token atau 1 · 2 · 3 · 4')}
+        title={pick('Live Coding & Hot-Reload Desk', 'Simulasi Proses Coding & Hot-Reload')}
+        hint={pick('Click desk or press 1 · 2 · 3 · 4', 'Klik meja atau tekan 1 · 2 · 3 · 4')}
         readout={initialReadout}
         keys={[
-          { mark: 'lit', label: pick('Active AST / build packet', 'Paket AST & build aktif') },
-          { mark: 'raised', label: pick('65% Deck · TSC Gate · Bundler', 'Keyboard 65% · Gerbang TSC · Bundler') },
-          { mark: 'dim', label: pick('Gzip compression gauge (kB)', 'Dial kompresi gzip (kB)') },
+          { mark: 'lit', label: pick('Live IDE syntax & HMR link', 'Kode editor hidup & jalur HMR') },
+          { mark: 'raised', label: pick('Dual monitor · 65% keyboard · preview', 'Dual monitor · keyboard · live preview') },
+          { mark: 'dim', label: pick('Terminal test & edge build output', 'Output terminal uji & build edge') },
         ]}
         caption={pick(
-          'Every keystroke travels through strict TypeScript & Go contracts, automated Vitest gates, and Vite tree-shaking before shipping as a lean 76 kB gzipped edge bundle.',
-          'Setiap ketikan kode melewati kontrak ketat TypeScript & Go, gerbang uji Vitest otomatis, dan tree-shaking Vite sebelum dirilis sebagai bundle edge ramping 76 kB gzip.',
+          'Click the developer desk or switch stacks above to watch Go, React, Flutter, and Edge Worker code type out live, pass terminal checks, and hot-reload the companion preview.',
+          'Klik meja developer atau pilih skenario di atas untuk melihat kode Go, React, Flutter, dan Edge Worker terketik langsung, lolos terminal, dan memperbarui layar preview seketika.',
         )}
       >
         <CodingBenchLive

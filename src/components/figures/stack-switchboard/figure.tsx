@@ -28,17 +28,17 @@ export function StackSwitchboardFigure({
     <div className="iso anatomy-dark stack-switchboard-host" data-theme="dark">
       <Plate
         fig="Fig 07"
-        title={pick('Four-Layer Delivery Switchboard', 'Papan Sakelar 4-Lapisan')}
-        hint={pick('Drag selector or 1 · 2 · 3 · 4', 'Seret selektor atau 1 · 2 · 3 · 4')}
+        title={pick('Cloud & Server Infrastructure Topology', 'Topologi Server & Cloud Edge')}
+        hint={pick('Click node or press 1 · 2 · 3 · 4', 'Klik modul atau tekan 1 · 2 · 3 · 4')}
         readout={initialReadout}
         keys={[
-          { mark: 'lit', label: pick('Bus selector carriage', 'Lengan selektor bus aktif') },
-          { mark: 'raised', label: pick('L01 Web · L02 Mob · L03 API · L04 Ops', 'L01 Web · L02 Mob · L03 API · L04 Ops') },
-          { mark: 'dim', label: pick('Live inter-layer signal bus', 'Bus sinyal antarlapisan') },
+          { mark: 'lit', label: pick('Active infrastructure layer & fiber link', 'Lapisan aktif & jalur fiber') },
+          { mark: 'raised', label: pick('Web · Mobile · 4U Go Rack + DB · Edge', 'Web · Mobile · Rak Go + DB · Edge') },
+          { mark: 'dim', label: pick('Synced with 12 stack cards below', 'Sinkron dengan 12 kartu stack') },
         ]}
         caption={pick(
-          'Slide the lit selector carriage across the four rack bays—or click any technology card below—to inspect how each layer locks into the end-to-end production bus.',
-          'Geser selektor menyala melintasi keempat modul rak—atau klik kartu teknologi di bawah—untuk melihat bagaimana setiap lapisan terkunci dalam bus produksi end-to-end.',
+          'Click any infrastructure island or technology card below to inspect how Frontend, Mobile, Go + PostgreSQL server racks, and Cloudflare Edge form one live delivery pipeline.',
+          'Klik modul infrastruktur atau kartu teknologi di bawah untuk melihat bagaimana Frontend, Mobile, rak server Go + PostgreSQL, dan Cloudflare Edge terhubung dalam satu jalur rilis.',
         )}
       >
         <StackSwitchboardLive

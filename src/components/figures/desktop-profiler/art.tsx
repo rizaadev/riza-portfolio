@@ -1,99 +1,199 @@
-import { Dots, FaceText, Line, Solid, Wire } from '../../iso/react/draw';
-import { DESK_BASE_ART, DESK_DIAL_ART, DESK_DOCK_ART, DESK_MONITOR_ART } from './geometry';
+import { Solid } from '../../iso/react/draw';
+import { DESKTOP_RIG_ART } from './geometry';
+import type { DesktopLoadId } from './model';
+import { DESK_SCREEN_H, DESK_SCREEN_MATRIX, DESK_SCREEN_W } from './view';
 
-export const DESK_BASE_LAYER = (
-  <g key="desk-base">
-    <path className="iso-halo" d={DESK_BASE_ART.halo} />
-    {DESK_BASE_ART.feet.map((parts, idx) => (
-      <g key={idx}>
-        {parts.map((paths, p) => (
-          <Solid key={p} paths={paths} tone={p ? 'mid' : 'lo'} crease="faint" />
-        ))}
+export const DESKTOP_HARDWARE_BACK_LAYER = (
+  <g key="desk-hw-back">
+    <path className="iso-halo" d={DESKTOP_RIG_ART.halo} />
+    <Solid paths={DESKTOP_RIG_ART.standBase} tone="lo" crease="faint" />
+    <Solid paths={DESKTOP_RIG_ART.standNeck} tone="mid" crease="faint" />
+    <Solid paths={DESKTOP_RIG_ART.monitorBody} tone="hi" crease="lo" lit />
+  </g>
+);
+
+export const DESKTOP_PERIPHERALS_LAYER = (
+  <g key="desk-peripherals">
+    <Solid paths={DESKTOP_RIG_ART.kbBody} tone="mid" crease="faint" />
+    {DESKTOP_RIG_ART.kbKeys.map((paths, idx) => (
+      <Solid key={idx} paths={paths} tone="lo" crease="none" />
+    ))}
+    <Solid paths={DESKTOP_RIG_ART.mouse} tone="mid" crease="faint" />
+    <Solid paths={DESKTOP_RIG_ART.mouseWheel} tone="hi" crease="none" />
+  </g>
+);
+
+export function DesktopScreenApp({
+  mode,
+  cursorRef,
+  initialCursorTransform,
+}: {
+  mode: DesktopLoadId;
+  cursorRef: (node: SVGGElement | null) => void;
+  initialCursorTransform: string;
+}) {
+  const sidebarItems: { id: DesktopLoadId; label: string }[] = [
+    { id: 'idle', label: 'Dashboard' },
+    { id: 'scroll', label: 'Analytics' },
+    { id: 'stress', label: 'DevTools' },
+  ];
+
+  return (
+    <g transform={DESK_SCREEN_MATRIX}>
+      {/* Desktop Display Glass */}
+      <rect x={0} y={0} width={DESK_SCREEN_W} height={DESK_SCREEN_H} rx={2.8} fill="#060c18" stroke="#1e293b" strokeWidth={0.75} />
+
+      {/* Browser Chrome */}
+      <rect x={0} y={0} width={DESK_SCREEN_W} height={12} rx={2.8} fill="#0e1729" />
+      <circle cx={6.5} cy={6} r={1.8} fill="#fb7185" />
+      <circle cx={12.5} cy={6} r={1.8} fill="#fbbf24" />
+      <circle cx={18.5} cy={6} r={1.8} fill="#34d399" />
+      <rect x={28} y={2.4} width={104} height={7.2} rx={1.8} fill="#070f1d" stroke="#1e293b" strokeWidth={0.4} />
+      <text x={33} y={7.4} fill="#94a3b8" fontSize={4.2} fontFamily="monospace">
+        https://platform.spmb.rija.dev
+      </text>
+      <rect x={DESK_SCREEN_W - 42} y={2.4} width={36} height={7.2} rx={1.8} fill="#083344" stroke="#22d3ee" strokeWidth={0.4} />
+      <text x={DESK_SCREEN_W - 24} y={7.4} textAnchor="middle" fill="#67e8f9" fontSize={4.1} fontFamily="monospace" fontWeight={700}>
+        60FPS OK
+      </text>
+
+      {/* App Sidebar */}
+      <rect x={0} y={12} width={40} height={DESK_SCREEN_H - 12} fill="#0a1222" />
+      <rect x={39.6} y={12} width={0.6} height={DESK_SCREEN_H - 12} fill="#1e293b" />
+      <text x={5} y={22} fill="#22d3ee" fontSize={4.8} fontFamily="monospace" fontWeight={700}>
+        rija.dev
+      </text>
+      {sidebarItems.map((item, idx) => {
+        const active = item.id === mode;
+        return (
+          <g key={item.id}>
+            {active && <rect x={3} y={28 + idx * 12} width={33} height={9.5} rx={1.8} fill="#0c3547" stroke="#22d3ee" strokeWidth={0.35} />}
+            <text
+              x={6.5}
+              y={34.2 + idx * 12}
+              fill={active ? '#67e8f9' : '#64748b'}
+              fontSize={4.2}
+              fontFamily="monospace"
+              fontWeight={active ? 700 : 400}
+            >
+              {item.label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Main Content Area by Mode */}
+      {mode === 'idle' && (
+        <g>
+          {/* 3 KPI Stat Cards */}
+          {[
+            { k: 'TENANTS', v: '1,420', c: '#22d3ee' },
+            { k: 'API P95', v: '18 ms', c: '#34d399' },
+            { k: 'UPTIME', v: '99.96%', c: '#38bdf8' },
+          ].map((stat, i) => (
+            <g key={stat.k}>
+              <rect x={46 + i * 44} y={18} width={40} height={24} rx={2.5} fill="#0f1b2e" stroke="#1e293b" strokeWidth={0.5} />
+              <text x={50 + i * 44} y={26} fill="#94a3b8" fontSize={3.6} fontFamily="monospace">
+                {stat.k}
+              </text>
+              <text x={50 + i * 44} y={36.5} fill={stat.c} fontSize={6.2} fontFamily="monospace" fontWeight={700}>
+                {stat.v}
+              </text>
+            </g>
+          ))}
+
+          {/* Live Throughput Bar Chart */}
+          <rect x={46} y={47} width={128} height={52} rx={2.8} fill="#0b1424" stroke="#1e293b" strokeWidth={0.5} />
+          <text x={52} y={55.5} fill="#cbd5e1" fontSize={4.2} fontFamily="monospace" fontWeight={700}>
+            LIVE EDGE REQUESTS / SEC
+          </text>
+          {[14, 22, 18, 28, 24, 34, 30, 36, 29, 32].map((h, i) => (
+            <rect
+              key={i}
+              x={52 + i * 11.6}
+              y={94 - h}
+              width={7.6}
+              height={h}
+              rx={1.2}
+              fill={i === 7 ? '#22d3ee' : i === 9 ? '#34d399' : '#1e3a5f'}
+            />
+          ))}
+        </g>
+      )}
+
+      {mode === 'scroll' && (
+        <g>
+          <rect x={46} y={18} width={128} height={28} rx={2.5} fill="#0c3547" stroke="#22d3ee" strokeWidth={0.5} />
+          <text x={52} y={28} fill="#67e8f9" fontSize={4.2} fontFamily="monospace" fontWeight={700}>
+            CORE WEB VITALS · LIGHTHOUSE
+          </text>
+          <text x={52} y={39.5} fill="#ffffff" fontSize={8.2} fontFamily="monospace" fontWeight={700}>
+            LCP 0.8s · CLS 0.00 · 99/100
+          </text>
+
+          {/* Regional Edge Latency Bars */}
+          <rect x={46} y={51} width={128} height={48} rx={2.8} fill="#0b1424" stroke="#1e293b" strokeWidth={0.5} />
+          {[
+            { edge: 'SIN (Singapore)', ms: '18 ms', w: 96, col: '#34d399' },
+            { edge: 'CGK (Jakarta)', ms: '22 ms', w: 84, col: '#22d3ee' },
+            { edge: 'NRT (Tokyo)', ms: '39 ms', w: 66, col: '#38bdf8' },
+          ].map((row, idx) => (
+            <g key={row.edge}>
+              <text x={52} y={62 + idx * 14} fill="#cbd5e1" fontSize={4.1} fontFamily="monospace">
+                {row.edge}
+              </text>
+              <text x={168} y={62 + idx * 14} textAnchor="end" fill={row.col} fontSize={4.2} fontFamily="monospace" fontWeight={700}>
+                {row.ms}
+              </text>
+              <rect x={52} y={64.5 + idx * 14} width={116} height={3.6} rx={1.5} fill="#1e293b" />
+              <rect x={52} y={64.5 + idx * 14} width={row.w} height={3.6} rx={1.5} fill={row.col} />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {mode === 'stress' && (
+        <g>
+          {/* Split Live App + Chrome DevTools 60fps Flame Profiler */}
+          <rect x={46} y={18} width={58} height={81} rx={2.5} fill="#0f1b2e" stroke="#1e293b" strokeWidth={0.5} />
+          <text x={51} y={27} fill="#94a3b8" fontSize={3.9} fontFamily="monospace" fontWeight={700}>
+            APP VIEWPORT
+          </text>
+          <rect x={51} y={32} width={48} height={18} rx={2} fill="#083344" stroke="#22d3ee" strokeWidth={0.4} />
+          <rect x={51} y={54} width={22} height={18} rx={2} fill="#17253d" />
+          <rect x={77} y={54} width={22} height={18} rx={2} fill="#17253d" />
+          <rect x={51} y={77} width={48} height={16} rx={2} fill="#17253d" />
+
+          <rect x={109} y={18} width={65} height={81} rx={2.5} fill="#050914" stroke="#22d3ee" strokeWidth={0.55} />
+          <text x={114} y={27} fill="#22d3ee" fontSize={3.9} fontFamily="monospace" fontWeight={700}>
+            DEVTOOLS · 16.6ms
+          </text>
+          {/* 16.6ms green budget ceiling bar */}
+          <rect x={114} y={40} width={55} height={0.8} fill="#34d399" opacity={0.7} />
+          {[14, 18, 16, 22, 19, 25, 21, 17].map((h, i) => (
+            <rect
+              key={i}
+              x={115 + i * 6.7}
+              y={74 - h}
+              width={4.6}
+              height={h}
+              rx={0.9}
+              fill={h > 23 ? '#fbbf24' : '#34d399'}
+            />
+          ))}
+          <text x={114} y={84} fill="#34d399" fontSize={4.2} fontFamily="monospace" fontWeight={700}>
+            GPU COMPOSITOR
+          </text>
+          <text x={114} y={92} fill="#94a3b8" fontSize={3.8} fontFamily="monospace">
+            0 DROPPED FRAMES
+          </text>
+        </g>
+      )}
+
+      {/* Animated Desktop Pointer Cursor */}
+      <g ref={cursorRef} transform={initialCursorTransform}>
+        <polygon points="0,0 0,9.5 2.7,7.2 4.8,11 6.4,10.2 4.3,6.4 7.6,6.1" fill="#ffffff" stroke="#070b12" strokeWidth={0.7} />
       </g>
-    ))}
-    <Solid paths={DESK_BASE_ART.slab} tone="mid" crease="faint" />
-    <Line d={DESK_BASE_ART.groove} tone="lo" />
-    <Line d={DESK_BASE_ART.screwRings} tone="lo" />
-    <Dots points={DESK_BASE_ART.screws} size={0.55} tone="mid" />
-    <Solid paths={DESK_BASE_ART.scaleStrip} tone="lo" crease="faint" />
-    <Line d={DESK_BASE_ART.scaleBase} tone="faint" />
-    <Line d={DESK_BASE_ART.scaleMinor} tone="lo" free />
-    <Line d={DESK_BASE_ART.scaleMajor} tone="mid" free />
-    <Dots points={DESK_BASE_ART.scaleScrews} size={0.45} tone="mid" />
-  </g>
-);
-
-export const DESK_MONITOR_LAYER = (
-  <g key="desk-monitor">
-    <Solid paths={DESK_MONITOR_ART.foot} tone="lo" crease="faint" />
-    <Dots points={DESK_MONITOR_ART.footScrews} size={0.45} tone="mid" />
-    <Solid paths={DESK_MONITOR_ART.neck} tone="mid" crease="faint" />
-    <Solid paths={DESK_MONITOR_ART.shell} tone="mid" crease="faint" />
-    <Line d={DESK_MONITOR_ART.topFrame} tone="faint" />
-    {DESK_MONITOR_ART.topVents.map((d, idx) => (
-      <Line key={idx} d={d} tone="lo" />
-    ))}
-    <Solid paths={DESK_MONITOR_ART.chin} tone="lo" crease="none" />
-    <FaceText transform={DESK_MONITOR_ART.label} size={2.5} tone="lo" anchor="middle">
-      WORKSTATION
-    </FaceText>
-  </g>
-);
-
-export const DESK_DOCK_BASE_LAYER = (
-  <g key="desk-dock">
-    <Solid paths={DESK_DOCK_ART.dock} tone="mid" crease="faint" />
-    <Line d={DESK_DOCK_ART.dockGroove} tone="faint" />
-    <Dots points={DESK_DOCK_ART.dockScrews} size={0.45} tone="mid" />
-    <Solid paths={DESK_DOCK_ART.well} tone="lo" crease="none" />
-    <FaceText transform={DESK_DOCK_ART.label} size={2.2} tone="lo" anchor="middle">
-      PROFILER
-    </FaceText>
-  </g>
-);
-
-export const DESK_JS_BAR_LAYER = (
-  <g key="desk-js-bar">
-    <Solid paths={DESK_DOCK_ART.barJs} tone="hi" crease="lo" lit />
-    <Line d={DESK_DOCK_ART.barJsInset} tone="lit" />
-    <Dots points={DESK_DOCK_ART.barJsDot} size={0.55} tone="hi" />
-  </g>
-);
-
-export const DESK_GPU_BAR_LAYER = (
-  <g key="desk-gpu-bar">
-    <Solid paths={DESK_DOCK_ART.barGpu} tone="hi" crease="faint" />
-  </g>
-);
-
-export const DESK_KNOB_AND_DIAL_LAYER = (
-  <g key="desk-knob-dial">
-    <Solid paths={DESK_DOCK_ART.barHeadroom} tone="lo" crease="faint" />
-    <Solid paths={DESK_DOCK_ART.knobBase} tone="lo" crease="faint" />
-    <Solid paths={DESK_DOCK_ART.knobBody} tone="mid" crease="faint" />
-    <Line d={DESK_DOCK_ART.knobKnurl} tone="lo" free />
-    <Line d={DESK_DOCK_ART.knobRing} tone="lo" />
-    <Dots points={DESK_DOCK_ART.knobDot} size={0.55} tone="hi" />
-    <Wire
-      from={DESK_DIAL_ART.wireFrom}
-      via={DESK_DIAL_ART.wireVia}
-      to={DESK_DIAL_ART.wireTo}
-      tone="mid"
-      size={1.05}
-    />
-    <Solid paths={DESK_DIAL_ART.stand} tone="lo" crease="faint" />
-    <Dots points={DESK_DIAL_ART.standScrews} size={0.45} tone="mid" />
-    <Solid paths={DESK_DIAL_ART.puck} tone="mid" crease="faint" />
-    <Line d={DESK_DIAL_ART.band} tone="faint" free />
-    <Line d={DESK_DIAL_ART.knurl} tone="faint" free />
-    <Line d={DESK_DIAL_ART.bezel} tone="lo" />
-    <Line d={DESK_DIAL_ART.face} tone="faint" />
-    <Line d={DESK_DIAL_ART.minor} tone="lo" free />
-    <Line d={DESK_DIAL_ART.major} tone="mid" free />
-    <FaceText transform={DESK_DIAL_ART.label} size={2.5} tone="lo" anchor="middle">
-      16.6ms
-    </FaceText>
-    <Solid paths={DESK_DIAL_ART.crown} tone="mid" crease="faint" />
-    <Dots points={DESK_DIAL_ART.hubDot} size={0.65} tone="hi" />
-  </g>
-);
+    </g>
+  );
+}
