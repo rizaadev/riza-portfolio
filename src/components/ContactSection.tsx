@@ -221,7 +221,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="surface-grain scroll-mt-20 relative bg-[#0E1522] text-[#F3F6FA] arch-grid-dark border-t border-[#F3F6FA]/10 overflow-x-clip py-24 md:py-32"
+      className="surface-grain scroll-mt-20 relative bg-[#070B12] text-[#F3F6FA] arch-grid-dark border-t border-[#F3F6FA]/10 overflow-x-clip py-24 md:py-32"
     >
       <div
         aria-hidden="true"
@@ -233,7 +233,12 @@ export function ContactSection() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+        {/* NestJS-inspired Inset Framed Light-Curtain Card (Bookend Closing) */}
+        <div
+          data-contact-curtain
+          className="editorial-curtain-cyan editorial-grain-live rounded-[28px] border border-white/[0.12] p-6 sm:p-10 lg:p-12 shadow-[0_32px_84px_-28px_rgba(0,0,0,0.85)]"
+        >
+          <div className="relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left Column: Direct Channels + Live Local Clock */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#10B981]/30 bg-[#070B12] px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#10B981]">
@@ -627,6 +632,7 @@ export function ContactSection() {
                 )}
               </form>
             </SpotlightCard>
+          </div>
           </div>
         </div>
       </div>

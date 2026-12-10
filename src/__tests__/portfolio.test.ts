@@ -58,6 +58,7 @@ import {
   snapshotSwitchboard,
   stepSwitchboard,
 } from '../components/figures/stack-switchboard/model';
+import { FEATURED_SPOTLIGHTS } from '../data/featuredSpotlights';
 
 describe('Portfolio data & bilingual integrity', () => {
   it('configures real contact channels for WhatsApp and email', () => {
@@ -318,5 +319,25 @@ describe('Expanded Anatomy physics models (Fig 03–Fig 07)', () => {
     expect(snap.layer).toBe('backend');
     expect(snap.probeLift).toBeGreaterThan(3);
     expect(readoutSwitchboard(snap, 'Go 1.24', false)).toContain('L03 BACKEND');
+  });
+});
+
+describe('Editorial FeaturedShowcaseFrame spotlights', () => {
+  it('links all 3 spotlights to valid CASE_STUDIES IDs with complete bilingual text', () => {
+    const validIds = new Set(CASE_STUDIES.map((study) => study.id));
+    expect(FEATURED_SPOTLIGHTS).toHaveLength(3);
+
+    for (const spotlight of FEATURED_SPOTLIGHTS) {
+      expect(validIds.has(spotlight.studyId)).toBe(true);
+      expect(spotlight.tabTitle.trim().length).toBeGreaterThan(0);
+      expect(spotlight.tabTitleId.trim().length).toBeGreaterThan(0);
+      expect(spotlight.tabCaption.trim().length).toBeGreaterThan(0);
+      expect(spotlight.tabCaptionId.trim().length).toBeGreaterThan(0);
+      expect(spotlight.headline.trim().length).toBeGreaterThan(0);
+      expect(spotlight.headlineId.trim().length).toBeGreaterThan(0);
+      expect(spotlight.description.trim().length).toBeGreaterThan(0);
+      expect(spotlight.descriptionId.trim().length).toBeGreaterThan(0);
+      expect(spotlight.metrics).toHaveLength(3);
+    }
   });
 });

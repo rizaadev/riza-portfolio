@@ -18,6 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { CASE_STUDIES } from '../data/portfolioData';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { CaseStudy, ProjectCategory, ViewportMode } from '../types/portfolio';
+import { FeaturedShowcaseFrame } from './FeaturedShowcaseFrame';
 import { KineticMetric } from './KineticMetric';
 import { SpotlightCard } from './SpotlightCard';
 
@@ -542,6 +543,9 @@ export function ProjectsShowcaseSection({ onOpenProject }: ProjectsShowcaseSecti
             })}
           </div>
         </div>
+
+        {/* NestJS-inspired Metallic Spotlight Stage + 3-Tab Auto-Progress Strip */}
+        <FeaturedShowcaseFrame onOpenProject={onOpenProject} />
 
         {/* Featured Flagship Case Study Card */}
         {featuredStudy && (

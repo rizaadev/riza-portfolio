@@ -267,6 +267,73 @@ export function OpenSourceHighlightsSection({ onOpenNote }: OpenSourceHighlights
             </div>
           </div>
         </div>
+
+        {/* NestJS-inspired Zero-Gap 1px Hairline Ecosystem & Standards Matrix */}
+        <div
+          data-hairline-matrix
+          className="mt-10 rounded-3xl border border-[#070B12]/15 bg-[#070B12] p-6 sm:p-8 lg:p-10 text-[#F3F6FA] shadow-[0_28px_72px_-30px_rgba(7,11,18,0.65)]"
+        >
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            {/* Left Mono Rail */}
+            <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+              <div>
+                <div className="font-mono text-sm font-medium tracking-[0.14em] text-[#22D3EE]">
+                  {'{ 08 } _'}
+                </div>
+                <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#94A3B8]">
+                  {pick('ECOSYSTEM & PRODUCTION STANDARDS', 'EKOSISTEM & STANDAR PRODUKSI')}
+                </p>
+                <h3 className="mt-2 font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-white leading-[1.14]">
+                  {pick(
+                    'Battle-tested primitives shipped across every repo.',
+                    'Fondasi teruji yang digunakan di setiap repositori.',
+                  )}
+                </h3>
+                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#94A3B8]">
+                  {pick(
+                    'Consistent typing, automated verification, and edge-native delivery across backend services, web SPAs, and Flutter builds.',
+                    'Pengetikan ketat, verifikasi otomatis, dan delivery edge-native lintas layanan backend, web SPA, dan aplikasi Flutter.',
+                  )}
+                </p>
+              </div>
+              <div className="pt-2 font-mono text-[11px] text-[#64748B]">
+                {pick('12 CORE STANDARDS · ZERO COMPROMISE', '12 STANDAR INTI · KUALITAS TERUKUR')}
+              </div>
+            </div>
+
+            {/* Right Zero-Gap 1px Hairline Matrix */}
+            <div className="lg:col-span-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-t border-l border-[#1A2232]">
+                {[
+                  { name: 'Go 1.24', role: 'Backend Core' },
+                  { name: 'React 19', role: 'UI Runtime' },
+                  { name: 'TypeScript', role: 'Strict Types' },
+                  { name: 'Flutter', role: 'Cross-Mobile' },
+                  { name: 'PostgreSQL', role: 'Relational DB' },
+                  { name: 'Cloudflare', role: 'Edge Workers' },
+                  { name: 'MinIO / S3', role: 'Object Store' },
+                  { name: 'Vitest', role: 'Unit Gates' },
+                  { name: 'GSAP', role: 'Motion Engine' },
+                  { name: 'Tailwind v4', role: 'Design Tokens' },
+                  { name: 'GitHub CI', role: 'Auto Checks' },
+                  { name: 'WCAG AA', role: 'Accessibility' },
+                ].map((cell) => (
+                  <div
+                    key={cell.name}
+                    className="group border-r border-b border-[#1A2232] bg-[#070B12] px-4 py-6 sm:px-5 sm:py-7 transition-colors duration-200 hover:bg-[#0D1422] flex flex-col items-center justify-center text-center"
+                  >
+                    <span className="font-display text-sm sm:text-[15px] font-semibold tracking-tight text-white/60 transition-colors duration-200 group-hover:text-white">
+                      {cell.name}
+                    </span>
+                    <span className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 transition-colors duration-200 group-hover:text-[#22D3EE]">
+                      {cell.role}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -277,6 +277,12 @@ export function HeroSection({ onInspectWork, onContact, onOpenCv }: HeroSectionP
     >
       <HeroFieldCanvas sectionRef={sectionRef} />
 
+      {/* NestJS-inspired Vertical Cyan-Obsidian Light Curtain (Bookend Opening) */}
+      <div
+        aria-hidden="true"
+        className="editorial-curtain-hero pointer-events-none absolute inset-0 z-[1]"
+      />
+
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[1]">
         <div
           ref={glowRef}
@@ -377,7 +383,7 @@ export function HeroSection({ onInspectWork, onContact, onOpenCv }: HeroSectionP
             <div data-hero-reveal className="flex flex-wrap items-center gap-3 pt-1">
               <MagneticButton
                 onClick={onInspectWork}
-                className="btn-sheen group inline-flex items-center justify-center gap-2 rounded-xl bg-[#22D3EE] px-5 py-3.5 text-sm font-semibold text-[#070B12] shadow-[0_10px_30px_rgba(34,211,238,0.28)] hover:bg-[#38E0F8] transition-colors cursor-pointer"
+                className="btn-sheen group inline-flex items-center justify-center gap-2 rounded-[18px] bg-white px-5.5 py-3.5 text-sm font-bold text-[#070B12] shadow-[0_14px_36px_rgba(34,211,238,0.22)] hover:bg-[#ECFEFF] transition-colors cursor-pointer"
               >
                 <span>{pick('Inspect Case Studies', 'Lihat Studi Kasus')}</span>
                 <ArrowRight

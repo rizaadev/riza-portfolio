@@ -291,10 +291,118 @@ body {
   outline-offset: 3px;
 }
 
+@keyframes noiseShift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5%, 1.5%); }
+  50% { transform: translate(1.5%, -1%); }
+  75% { transform: translate(-1%, -1.5%); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes editorialTabProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* NestJS Editorial Dark UI System — Cyan-Obsidian Brand Preset */
+.editorial-void {
+  background-color: #05080f;
+}
+
+.editorial-starfield {
+  background-color: #05080f;
+  background-image:
+    radial-gradient(1.1px 1.1px at 14% 22%, rgba(243, 246, 250, 0.34), transparent),
+    radial-gradient(1px 1px at 31% 68%, rgba(34, 211, 238, 0.28), transparent),
+    radial-gradient(1.2px 1.2px at 54% 18%, rgba(243, 246, 250, 0.3), transparent),
+    radial-gradient(1px 1px at 78% 42%, rgba(243, 246, 250, 0.26), transparent),
+    radial-gradient(1.1px 1.1px at 89% 76%, rgba(16, 185, 129, 0.28), transparent),
+    radial-gradient(1px 1px at 42% 84%, rgba(243, 246, 250, 0.22), transparent),
+    radial-gradient(1px 1px at 66% 62%, rgba(34, 211, 238, 0.22), transparent),
+    radial-gradient(1.2px 1.2px at 22% 48%, rgba(243, 246, 250, 0.24), transparent);
+  background-size: 560px 420px;
+}
+
+.editorial-curtain-cyan {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 95% at 50% 42%, rgba(14, 116, 144, 0.36) 0%, rgba(8, 47, 68, 0.32) 44%, #05080f 86%),
+    linear-gradient(90deg, #05080f 0%, #071e2b 24%, #0b364a 50%, #071e2b 76%, #05080f 100%);
+}
+
+.editorial-curtain-hero {
+  background:
+    radial-gradient(54% 88% at 50% 36%, rgba(14, 116, 144, 0.26) 0%, rgba(7, 34, 49, 0.18) 46%, transparent 82%),
+    linear-gradient(90deg, rgba(5, 8, 15, 0.72) 0%, rgba(11, 54, 74, 0.22) 50%, rgba(5, 8, 15, 0.72) 100%);
+}
+
+.editorial-stat-monument {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 110% at 86% 24%, rgba(34, 211, 238, 0.32) 0%, transparent 62%),
+    linear-gradient(
+      98deg,
+      #0e7490 0%,
+      #0a3e54 20%,
+      #040811 35%,
+      #072535 49%,
+      #0c5d72 76%,
+      #14b8a6 100%
+    );
+}
+
+.editorial-metallic-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(85% 95% at 68% 12%, rgba(226, 232, 240, 0.3) 0%, rgba(56, 189, 248, 0.14) 38%, rgba(14, 21, 34, 0.94) 76%, #070b12 100%);
+}
+
+.editorial-fanned-card {
+  position: relative;
+  background: linear-gradient(160deg, #131a28 0%, #090d16 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 26px 52px -22px rgba(0, 0, 0, 0.9);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 260ms ease;
+}
+
+.editorial-fanned-card:hover {
+  border-color: rgba(34, 211, 238, 0.42);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.95), 0 0 28px -8px rgba(34, 211, 238, 0.25);
+}
+
+.editorial-grain-live::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  opacity: 0.048;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: noiseShift 0.7s steps(2) infinite;
+  z-index: 1;
+}
+
+.editorial-progress-fill {
+  transform-origin: left center;
+  animation: editorialTabProgress 5.5s linear forwards;
+}
+
+.editorial-progress-paused {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ticker,
-  .beacon-ring {
+  .beacon-ring,
+  .editorial-grain-live::before,
+  .editorial-progress-fill {
     animation: none !important;
+  }
+
+  .editorial-progress-fill {
+    transform: scaleX(1) !important;
   }
 
   .btn-sheen::after,
@@ -328,6 +436,7 @@ body {
   .no-print,
   .ticker-shell,
   .surface-grain::after,
+  .editorial-grain-live::before,
   .spotlight-card::before,
   .spotlight-card::after {
     display: none !important;
